@@ -190,14 +190,14 @@ class ExplainerViewerModal extends I.Modal {
           if (Array.isArray(this.page.notes)) this._linkableNotes = new Set(this.page.notes.filter((n) => typeof n === "string"));
         }
         if (!this._isOpen) return;
+        // A composed page and a layered page paint their own themed background; older pages
+        // assume white.
+        const paintsOwnBackground = hasSpec || this.page.format === "layered";
         const iframe = box.createEl("iframe", {
-          cls: "lh-doc-iframe",
+          cls: paintsOwnBackground ? "lh-doc-iframe" : "lh-doc-iframe eq-white-frame",
           attr: {
             sandbox: "allow-scripts",
             srcdoc: html,
-            // A composed page and a layered page paint their own themed background; older pages
-            // assume white.
-            style: `background:${hasSpec || this.page.format === "layered" ? "transparent" : "white"};`,
           },
         });
         this._iframe = iframe;

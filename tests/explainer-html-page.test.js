@@ -79,7 +79,8 @@ async function openPage(meta, files) {
 }
 
 const htmlFiles = { [`${EXPLAINER_DIR}/p.html`]: "<html><body>page</body></html>" };
-const background = (iframe) => iframe.attrs.style.match(/background:([^;]+);/)[1];
+// A frame gets its white only from the eq-white-frame class; without it nothing is painted behind the page.
+const background = (iframe) => (iframe.cls.has("eq-white-frame") ? "white" : "transparent");
 
 afterEach(() => vi.unstubAllGlobals());
 

@@ -174,11 +174,10 @@ class LessonViewerModal extends I.Modal {
         // The iframe fills the window like a browser tab and the lesson scrolls inside it, so a
         // lesson's own resize messages are not needed.
         const iframe = box.createEl("iframe", {
-          cls: "lh-doc-iframe",
+          cls: "lh-doc-iframe eq-white-frame",
           attr: {
             sandbox: "allow-scripts allow-same-origin allow-popups",
             srcdoc: html + MOBILE_GRID_FIX,
-            style: "background:white;",
           },
         });
         iframe.addEventListener("load", () => {

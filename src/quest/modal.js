@@ -983,10 +983,11 @@ function renderQuestChallenge(container, challenge, difficulty, onSolved, settin
         }
         let html = await app.vault.adapter.read(resolved);
         iframe = box.createEl("iframe", {
+          cls: "eq-white-frame",
           attr: {
             sandbox: "allow-scripts",
             srcdoc: html,
-            style: `display:block;width:100%;height:${frameHeight}px;border:0;background:white;`,
+            style: `display:block;width:100%;height:${frameHeight}px;border:0;`,
           },
         });
         status.textContent = zh ? "完成互動後會自動前進。" : "Complete the interaction to continue.";
@@ -1189,10 +1190,11 @@ function renderQuestHtmlIframe(container, node, onSolved, settings, app, sourceP
       }
       let html = await app.vault.adapter.read(resolved);
       iframe = box.createEl("iframe", {
+        cls: "eq-white-frame",
         attr: {
           sandbox: "allow-scripts",
           srcdoc: html,
-          style: `display:block;width:100%;height:${frameHeight}px;border:0;background:white;`,
+          style: `display:block;width:100%;height:${frameHeight}px;border:0;`,
         },
       });
       status.textContent = zh ? "完成互動後會自動前進。" : "Complete the interaction to continue.";
