@@ -29,6 +29,7 @@ body { font-family: theme("fontFamily.sans"); line-height: 1.65; -webkit-font-sm
 .num { font-family: theme("fontFamily.mono"); font-variant-numeric: tabular-nums; }
 button { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+/* :root twice outranks the one-class utilities that set a duration */
 @media (prefers-reduced-motion: reduce) {
-  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  :root:root *, :root:root *::before, :root:root *::after { transition-duration: 0.01ms; animation-duration: 0.01ms; }
 }

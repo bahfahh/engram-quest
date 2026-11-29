@@ -358,12 +358,12 @@ describe("arranging the options of a mission", () => {
 });
 
 describe("importing bots.mjs", () => {
-  it("is silent, and offers the scorer's functions, the players, play and arrange to other scripts", () => {
+  it("is silent, and offers the scorer's functions, the players, play, arrange and report to other scripts", () => {
     const url = pathToFileURL(path.join(skill, "scripts/bots.mjs")).href;
     const code = `import * as b from ${JSON.stringify(url)}; console.log(Object.keys(b).sort().join(","));`;
     const r = spawnSync(process.execPath, ["--input-type=module", "-e", code], { encoding: "utf8" });
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout.trim()).toBe("BOTS,arrange,grade,nextOf,partPoints,percent,play,weightOf");   // and nothing else printed: the CLI runs only when the file is run
+    expect(r.stdout.trim()).toBe("BOTS,arrange,grade,nextOf,partPoints,percent,play,report,weightOf");   // and nothing else printed: the CLI runs only when the file is run
   });
 
   it("lets a script play a mission with any player and get the score the bots report", () => {

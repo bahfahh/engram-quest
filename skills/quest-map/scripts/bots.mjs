@@ -458,7 +458,7 @@ function paths(m) {
   return { unreachable: m.steps.filter((s) => !seen.has(s.id)).map((s) => s.id), maxes: [...maxes], loop };
 }
 
-function report(file) {
+export function report(file) {
   let m;
   try { m = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { return { ok: false, text: `FAIL ${file}\n  error: cannot read JSON (${e.message})` }; }
   const { E, W } = validate(m);

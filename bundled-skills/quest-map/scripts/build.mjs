@@ -9,9 +9,8 @@
    pages it did write ("changed: none" when there are none), so a later check only has to look at those. */
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { arrange } from "./bots.mjs";
+import { arrange, report } from "./bots.mjs";
 
 // scripts/ and assets/ are sibling folders of the skill, in the repo and in an installed copy alike
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -59,10 +58,9 @@ if (!nodes.length) { console.error(`no missions in ${missionDir}`); process.exit
 
 const files = nodes.map((id) => path.join(missionDir, id + ".json"));
 files.forEach((f) => arrange(f));
-const bots = spawnSync(process.execPath, [path.join(HERE, "bots.mjs"), ...files], { encoding: "utf8" });
-process.stdout.write(bots.stdout || "");
-process.stderr.write(bots.stderr || "");
-if (bots.status !== 0) { console.error("a mission was rejected: nothing built"); process.exit(1); }
+let rejected = false;
+for (const f of files) { const r = report(f); rejected = rejected || !r.ok; console.log(r.text); }
+if (rejected) { console.error("a mission was rejected: nothing built"); process.exit(1); }
 
 const changed = [];
 for (const id of nodes) {
