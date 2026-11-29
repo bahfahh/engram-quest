@@ -298,17 +298,21 @@ export function Badge(props: { tone: Tone; children: ReactNode }) {
 /**
  * An inline link to one of the owner's notes. The page runs in a sandbox with no access to the
  * vault, so a click asks the viewer to open the note. The viewer opens only the notes listed in
- * the page's meta and ignores any other. `note` is the note's vault path or name.
+ * the page's meta and ignores any other. `note` is the note's vault path or name. It is an anchor,
+ * not a button, so a long note name wraps with the sentence instead of moving as one block.
  */
 export function NoteLink(props: { note: string; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={() => window.parent.postMessage({ type: "engram-quest-open-note", note: props.note }, "*")}
+    <a
+      href="#"
+      onClick={(event) => {
+        event.preventDefault();
+        window.parent.postMessage({ type: "engram-quest-open-note", note: props.note }, "*");
+      }}
       className="cursor-pointer border-b border-accent text-accent"
     >
       {props.children}
-    </button>
+    </a>
   );
 }
 
