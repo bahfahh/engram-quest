@@ -219,9 +219,11 @@ body:not(.is-phone) .lh-vid-item-title { white-space:normal; display:-webkit-box
   body:not(.is-phone) .lh-vid-side-list { display:flex; flex-direction:column; gap:2px; min-height:0; overflow-y:auto; }
 }
 
-.lh-vid-modal { width:min(92vw,480px) !important; max-width:none !important; padding:0 !important; border-radius:18px !important; overflow:hidden; background:var(--card) !important; color:var(--text); border:0 !important; }
+.lh-vid-modal { width:min(92vw,480px) !important; max-width:none !important; padding:0 !important; border-radius:18px !important; overflow-x:hidden; overflow-y:auto; background:var(--card) !important; color:var(--text); border:0 !important; }
 .lh-vid-modal.lh-vid-settings { width:min(94vw,580px) !important; }
 .lh-vid-modal.lh-vid-new { width:min(94vw,520px) !important; }
+/* A short window scrolls the pop-up; the buttons stay pinned at its foot so Create is always reachable. */
+.lh-vid-new .lh-vid-modal-actions { position:sticky; bottom:0; z-index:1; margin:0 -24px; padding:12px 24px; background:var(--card); box-shadow:0 -.5px 0 var(--sep); }
 .lh-vid-modal.lh-vid-recall-new { width:min(92vw,440px) !important; }
 .lh-vid-field { display:flex; flex-direction:column; gap:6px; min-width:0; }
 .lh-vid-field-two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
