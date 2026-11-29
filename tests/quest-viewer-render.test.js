@@ -67,7 +67,8 @@ function makeApp(files) {
 }
 
 // Loads the package and opens the window as the Hub's Quest Map page does.
-async function openViewer({ width = 1280, completed = [] } = {}) {
+// contentWidth / scrollerWidth: what the window's content, and the column that scrolls inside it, report as their width.
+async function openViewer({ width = 1280, completed = [], contentWidth, scrollerWidth } = {}) {
   vi.stubGlobal("window", { innerWidth: width });
   const files = { [META_PATH]: META };
   if (completed.length) {
@@ -82,6 +83,12 @@ async function openViewer({ width = 1280, completed = [] } = {}) {
   const modal = new QuestViewerModal(app, PLUGIN, quest);
   modal.modalEl = new FakeEl();
   modal.contentEl = new FakeEl();
+  if (contentWidth) modal.contentEl.clientWidth = contentWidth;
+  if (scrollerWidth) {
+    // The window's own rows (its header, then the column that holds the side panel and the map) report this width.
+    const createEl = modal.contentEl.createEl.bind(modal.contentEl);
+    modal.contentEl.createEl = (tag, opts) => Object.assign(createEl(tag, opts), { clientWidth: scrollerWidth });
+  }
   await modal.onOpen();
   return { app, quest, root: modal.contentEl };
 }
@@ -171,6 +178,33 @@ describe("quest map window", () => {
     const { root } = await openViewer({ width: 390 });
     const { wrap } = mapGeometry(root);
     expect(css(wrap, "flex")).toBe("none");
+  });
+
+  it("sizes a narrow window's map to the width left beside the scrollbar (ticket-085)", async () => {
+    // A 560px desktop window: the content is 482px wide and a 15px scrollbar leaves the column 467px.
+    // The map used to be sized to the 482px, which made the column scroll sideways by the scrollbar's width.
+    const { root } = await openViewer({ width: 560, contentWidth: 482, scrollerWidth: 467 });
+    const { wrap, stageWidth, pad } = mapGeometry(root);
+    const column = drawn(root).find((el) => el.children.includes(wrap));
+    expect(css(column, "scrollbar-gutter")).toBe("stable"); // so the width it reports does not change once the map's picture loads
+    expect(stageWidth + pad.left + pad.right).toBeLessThanOrEqual(467);
+    expect(stageWidth + pad.left + pad.right).toBeGreaterThan(467 - 2);
+    // At any width, the map is the one a window as wide as the column would get.
+    for (const [content, scroller] of [[335, 320], [374, 362], [482, 467]]) {
+      const beside = mapGeometry((await openViewer({ width: 390, contentWidth: content, scrollerWidth: scroller })).root);
+      const alone = mapGeometry((await openViewer({ width: 390, contentWidth: scroller })).root);
+      expect(beside.stageWidth, `${content}px content, ${scroller}px column`).toBe(alone.stageWidth);
+    }
+  });
+
+  it("lets a map that fits give way to a scrollbar beside it, and keeps a map made wider on purpose (ticket-085)", async () => {
+    // Beside the side panel the map's own box scrolls, so its scrollbar cannot be measured before the map is drawn.
+    const fits = mapGeometry((await openViewer({ width: 1000 })).root);
+    expect(css(fits.stage, "max-width")).toBe("100%");
+    // At 320px this quest's nodes need a map wider than the window: it keeps its width and scrolls.
+    const wide = mapGeometry((await openViewer({ width: 320 })).root);
+    expect(wide.stageWidth + wide.pad.left + wide.pad.right).toBeGreaterThan(Math.round(320 * 0.96));
+    expect(css(wide.stage, "max-width")).toBeUndefined();
   });
 
   it("marks finished nodes and moves the crown to the next one", async () => {

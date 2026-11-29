@@ -1359,19 +1359,21 @@ function openQuestChapterModal(app, nodes, activeIndex, styleName, difficulty, s
       }
     }
 
-    let footer = content.createEl("div", { attr: { style: "display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--background-modifier-border);padding-top:20px;margin-top:28px" } });
-    let prev = footer.createEl("button", { text: zh ? "上一章" : "Previous", attr: { style: `border-radius:9999px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--text-muted);background:transparent;border:none;cursor:pointer;visibility:${currentIndex === 0 ? "hidden" : "visible"}` } });
-    let next = footer.createEl("button", { text: currentIndex === nodes.length - 1 ? (zh ? "完成" : "Done") : (zh ? "下一章" : "Next"), attr: { style: `border-radius:9999px;padding:8px 16px;font-size:14px;font-weight:700;color:white;border:none;cursor:pointer;background:linear-gradient(135deg,${theme.g1},${theme.g2})` } });
+    // The row wraps and its labels wrap (.qm-foot), so no label or language pushes a button out of a
+    // narrow window. The first chapter has no "Previous", and an absent one reserves no width.
+    let footer = content.createEl("div", { cls: "qm-foot" });
+    let prev = currentIndex > 0
+      ? footer.createEl("button", { text: zh ? "上一章" : "Previous", attr: { style: "border-radius:9999px;padding:4px 16px;font-size:14px;font-weight:600;color:var(--text-muted);background:transparent;border:none;cursor:pointer" } })
+      : null;
+    let next = footer.createEl("button", { cls: "qm-foot-next", text: currentIndex === nodes.length - 1 ? (zh ? "完成" : "Done") : (zh ? "下一章" : "Next"), attr: { style: `border-radius:9999px;padding:4px 16px;font-size:14px;font-weight:700;color:white;border:none;cursor:pointer;background:linear-gradient(135deg,${theme.g1},${theme.g2})` } });
     if (isHtmlNode) {
       next.disabled = true;
       next.classList.add("qm-locked");
       next.textContent = zh ? "完成互動後前進" : "Complete to continue";
     }
-    prev.addEventListener("click", () => {
-      if (currentIndex > 0) {
-        currentIndex -= 1;
-        render();
-      }
+    if (prev) prev.addEventListener("click", () => {
+      currentIndex -= 1;
+      render();
     });
     next.addEventListener("click", () => {
       if (isHtmlQuestNode(nodes[currentIndex])) return;

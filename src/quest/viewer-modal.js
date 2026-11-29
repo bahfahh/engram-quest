@@ -319,11 +319,13 @@ class QuestViewerModal extends I.Modal {
     const difficulty = this.quest.difficulty || "medium";
     const bgUrl = assetUrl(this.app, `assets/quest-map/quest-map_backgroud_${difficulty}.png`);
 
-    // Body: 2-col grid on desktop, single column on mobile (side panel first for navigation)
+    // Body: 2-col grid on desktop, single column on mobile (side panel first for navigation).
+    // The single column reserves its scrollbar's width from the start: the map is sized in pixels,
+    // and a scrollbar that showed up afterwards would take its width from a map already drawn.
     const body = this.contentEl.createEl("div", {
       attr: {
         style: isMobile
-          ? "flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;"
+          ? "flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;scrollbar-gutter:stable;"
           : "flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0;overflow:hidden;",
       },
     });
@@ -344,7 +346,7 @@ class QuestViewerModal extends I.Modal {
       // big they can be (src/quest/map-layout.js). On a phone the map may be wider than the screen.
       const pad = isMobile ? 12 : 18;
       const windowWidth = Math.round(window.innerWidth * 0.96);
-      const contentWidth = this.contentEl.clientWidth || (isMobile ? windowWidth : Math.min(Math.round(window.innerWidth * 0.86), 1400));
+      const contentWidth = (isMobile && parent.clientWidth) || this.contentEl.clientWidth || (isMobile ? windowWidth : Math.min(Math.round(window.innerWidth * 0.86), 1400));
       const layout = computeMapLayout({
         positions,
         bosses: nodes.map((node) => Boolean(node.boss || node.type === "boss")),
@@ -355,9 +357,14 @@ class QuestViewerModal extends I.Modal {
       const mapWrap = parent.createEl("div", {
         attr: { style: `flex:none;min-width:0;overflow:auto;padding:${pad + o.top}px ${pad + o.right}px ${pad + o.bottom}px ${pad + o.left}px;background:var(--background-primary);` },
       });
+      const viewWidth = contentWidth - (isMobile ? 0 : SIDE_WIDTH);
+      // The layout makes the map wider than its column only to keep the nodes finger-sized; then it scrolls.
+      const scrolls = layout.stageWidth + (pad + o.left) + (pad + o.right) > viewWidth;
       const stageStyles = [
         "position:relative",
         `width:${layout.stageWidth}px`,
+        // A map sized to fit also gives way to a scrollbar that appears beside it (a window shorter than the map).
+        ...(scrolls ? [] : ["max-width:100%"]),
         // A window wider than the map keeps the map in the middle.
         "margin:0 auto",
         "border-radius:16px",
@@ -374,8 +381,7 @@ class QuestViewerModal extends I.Modal {
       });
       nodes.forEach((node, index) => this.renderNode(stage, node, index, positions[index], progress, isDark, mapAssets, layout.sizes[index]));
       // A map wider than the window opens on its nodes, not on the empty art at one side.
-      const viewWidth = contentWidth - (isMobile ? 0 : SIDE_WIDTH);
-      if (layout.stageWidth + (pad + o.left) + (pad + o.right) > viewWidth) {
+      if (scrolls) {
         mapWrap.scrollLeft = scrollStart({ positions, stageWidth: layout.stageWidth, leftPad: pad + o.left, viewWidth, activeIndex: progress.activeIndex });
       }
     };
