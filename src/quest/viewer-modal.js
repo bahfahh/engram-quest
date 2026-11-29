@@ -283,8 +283,8 @@ class QuestViewerModal extends I.Modal {
 
     // Header
     const header = this.contentEl.createEl("div", {
-      // Desktop right padding clears Obsidian's close (X) and the maximize button beside it.
-      attr: { style: `display:flex;align-items:flex-start;gap:12px;padding:14px ${isMobile ? 18 : 84}px 14px 18px;border-bottom:.5px solid var(--sep);background:var(--card);flex-wrap:wrap;` },
+      // Right padding clears Obsidian's close (X), plus the maximize button beside it on a computer.
+      attr: { style: `display:flex;align-items:flex-start;gap:12px;padding:14px ${I.Platform && I.Platform.isMobile ? 60 : 84}px 14px 18px;border-bottom:.5px solid var(--sep);background:var(--card);flex-wrap:wrap;` },
     });
     const main = header.createEl("div", { attr: { style: "flex:1;min-width:0;" } });
     main.createEl("div", {

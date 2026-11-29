@@ -1286,6 +1286,11 @@ function openQuestChapterModal(app, nodes, activeIndex, styleName, difficulty, s
       .createEl("div", { attr: { style: `height:100%;border-radius:0 4px 4px 0;width:${((currentIndex + 1) / nodes.length) * 100}%;background:linear-gradient(90deg,${theme.g1},${theme.g2});transition:width .5s` } });
 
     let content = modal.contentEl.createEl("div", { attr: { style: "padding:28px 32px;overflow-y:auto;flex:1;min-height:0" } });
+    // The chapter window always sits on top of the quest map, so closing it is going back to the map.
+    let back = content.createEl("button", { cls: "qm-back" });
+    obsidian.setIcon(back, "arrow-left");
+    back.createEl("span", { text: zh ? "返回地圖" : "Back to map" });
+    back.addEventListener("click", () => modal.close());
     let hasRound = node.challenge && Array.isArray(node.challenge.questions_json) && node.challenge.questions_json.length > 0;
     if (hasRound) {
       let bar = content.createEl("div", { attr: { style: "display:flex;gap:16px;align-items:center;margin-bottom:16px;padding:8px 14px;border-radius:8px;background:var(--background-secondary);border:1px solid var(--background-modifier-border);font-size:12px;font-weight:600;color:var(--text-muted)" } });

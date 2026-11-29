@@ -90,6 +90,7 @@ module.exports = {
   Setting,
   Notice,
   normalizePath: p => p,
+  setIcon: () => {},
   moment: { locale: () => "en" },
   MarkdownRenderer: { renderMarkdown: () => {} },
   sanitizeHTMLToDom: () => new MockEl(),

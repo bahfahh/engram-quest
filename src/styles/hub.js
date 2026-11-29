@@ -73,7 +73,7 @@ const rail = (scope, hub) => `
 const shell = `
 .modal.lh-hub.lh-session { width:min(95vw,920px); height:min(90vh,700px); }
 .modal.lh-hub { width:min(96vw,1240px); max-width:none; min-width:0; height:min(92vh,820px); max-height:none; padding:0; overflow:hidden; border:0; border-radius:18px; background:var(--base); color:var(--text); }
-.lh-hub:not(.qm-modal) > .modal-close-button,.lh-hub > .modal-header-button,.lh-hub > .modal-header { display:none !important; }
+.lh-hub:not(.qm-modal) > .modal-close-button,.lh-hub:not(.qm-modal) > .modal-header-button,.lh-hub > .modal-header { display:none !important; }
 .lh-hub > .modal-content { margin:0; padding:0; height:100%; display:flex; flex-direction:column; overflow:hidden; background:var(--base); color:var(--text); }
 :is(.lh-hub,.lh-theme) .lh-i { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 .lh-pcont:empty { display:none; }

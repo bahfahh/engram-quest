@@ -16,6 +16,7 @@ export class PluginSettingTab {}
 export class Setting { setName() { return this; } setDesc() { return this; } addText() { return this; } addToggle() { return this; } addDropdown() { return this; } addSlider() { return this; } addButton() { return this; } addTextArea() { return this; } }
 export class Notice { constructor(msg) {} }
 export function normalizePath(p) { return p; }
+export function setIcon() {}
 export const moment = { locale: () => "en" };
 export const MarkdownRenderer = { renderMarkdown: () => {} };
 export const activeDocument = typeof document !== "undefined" ? document : {
