@@ -6,6 +6,7 @@
 
 const I = require("obsidian");
 const { useBack } = require("../ui/back-nav");
+const { addExpandToggle } = require("../ui/expand-frame");
 const { t: c, interpolate: K, getLocale: _getLocale } = require("../i18n");
 const { LESSONS_DIR, markLesson, lessonCompletion, lessonTitle } = require("./data");
 
@@ -103,9 +104,7 @@ class LessonViewerModal extends I.Modal {
     this.meta = meta;
     this.lesson = lesson;
     this.onDone = onDone;
-    this._handler = null;
     this._isOpen = false;
-    this._iframe = null;
     this._changed = false;
     // Serializes meta.json writes: markLesson is read-modify-write, so two quick clicks
     // (e.g. star then done) racing each other would drop the first patch.
@@ -126,15 +125,16 @@ class LessonViewerModal extends I.Modal {
     const zh = L(t) === "zh-tw";
     const { contentEl, modalEl } = this;
     this._isOpen = true;
-    // A lesson is a long-form portrait document — give the modal nearly the whole viewport and
-    // keep the chrome (title + footer) tight so the iframe gets the rest.
+    // A lesson is a page an AI laid out for a browser — give the modal most of the window (all of
+    // it with the maximize button) and keep the chrome (title + footer) tight so the iframe gets the rest.
     hubUi().themedModal(this);
     modalEl.classList.add("lh-doc-frame-lesson");
     contentEl.classList.add("lh-doc-body", "lh-doc-body-gap8");
+    addExpandToggle(this, t);
 
-    // Title row (padding-right clears Obsidian's absolute-positioned modal close X).
+    // Title row (padding-right clears Obsidian's close X and the maximize button beside it).
     const titleRow = contentEl.createEl("div", {
-      attr: { style: "display:flex;align-items:center;gap:8px;padding-right:36px;" },
+      attr: { style: "display:flex;align-items:center;gap:8px;padding-right:72px;" },
     });
     titleRow.createEl("div", {
       text: lessonTitle(this.lesson),
@@ -160,25 +160,6 @@ class LessonViewerModal extends I.Modal {
       });
     };
 
-    // Resize listener (registered before the async load; removed in onClose). Lessons usually
-    // exceed the viewport, so cap the iframe and let its own document scroll.
-    this._handler = (event) => {
-      if (!this._isOpen) return;
-      const frame = this._iframe;
-      if (frame && event.source && event.source !== frame.contentWindow) return;
-      const data = event.data || {};
-      if (data && data.type === "engram-quest-resize" && frame) {
-        const win = (typeof activeWindow !== "undefined" && activeWindow) || window;
-        const cap = Math.max(360, Math.floor((win.innerHeight || 900) * 0.86));
-        const next = Math.max(240, Math.min(cap, Math.round(Number(data.height) || 600)));
-        frame.style.height = next + "px";
-      }
-    };
-    // Register on the popout-aware window: in an Obsidian pop-out the iframe posts to that
-    // window, not the main one — a main-`window` listener would never see the resize events.
-    this._win = (typeof activeWindow !== "undefined" && activeWindow) || window;
-    this._win.addEventListener("message", this._handler);
-
     const htmlPath = `${LESSONS_DIR}/${this.slug}/${this.lesson.file}`;
     const adapter = this.app.vault.adapter;
 
@@ -190,18 +171,16 @@ class LessonViewerModal extends I.Modal {
         }
         const html = await adapter.read(htmlPath);
         if (!this._isOpen) return;
-        // Default the iframe to the available height immediately — most lesson HTML has no
-        // postMessage resize script (imported pages especially), so we can't rely on it.
-        const win = (typeof activeWindow !== "undefined" && activeWindow) || window;
-        const h = Math.max(360, Math.floor((win.innerHeight || 900) * 0.82));
+        // The iframe fills the window like a browser tab and the lesson scrolls inside it, so a
+        // lesson's own resize messages are not needed.
         const iframe = box.createEl("iframe", {
+          cls: "lh-doc-iframe",
           attr: {
             sandbox: "allow-scripts allow-same-origin allow-popups",
             srcdoc: html + MOBILE_GRID_FIX,
-            style: `display:block;width:100%;height:${h}px;border:0;background:white;`,
+            style: "background:white;",
           },
         });
-        this._iframe = iframe;
         iframe.addEventListener("load", () => {
           iframe.contentWindow?.postMessage({
             type: "engram-quest-theme",
@@ -218,12 +197,6 @@ class LessonViewerModal extends I.Modal {
 
   onClose() {
     this._isOpen = false;
-    if (this._handler) {
-      (this._win || window).removeEventListener("message", this._handler);
-      this._handler = null;
-      this._win = null;
-    }
-    this._iframe = null;
     this.contentEl.empty();
     if (this._changed && this.onDone) this.onDone();
   }

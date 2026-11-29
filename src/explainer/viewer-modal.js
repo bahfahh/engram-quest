@@ -6,6 +6,7 @@
 
 const I = require("obsidian");
 const { useBack } = require("../ui/back-nav");
+const { addExpandToggle } = require("../ui/expand-frame");
 const { t: c, interpolate: K } = require("../i18n");
 const { deleteExplainer, markViewed, toggleStateFlag, queueRegenerate, EXPLAINER_DIR } = require("./data");
 const { composeSpecPage, specPath } = require("./compose");
@@ -36,10 +37,11 @@ class ExplainerViewerModal extends I.Modal {
     hubUi().themedModal(this);
     modalEl.classList.add("lh-doc-frame-explainer");
     contentEl.classList.add("lh-doc-body", "lh-doc-body-gap6");
+    addExpandToggle(this, t);
 
-    // Title row — right padding reserves space for Obsidian's built-in close (X) button.
+    // Title row — right padding reserves space for Obsidian's close (X) and the maximize button.
     const titleRow = contentEl.createEl("div", {
-      attr: { style: "display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-right:36px;" },
+      attr: { style: "display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-right:72px;" },
     });
     const titleText = this.page.title || this.page.id;
     titleRow.createEl("div", {
@@ -110,7 +112,7 @@ class ExplainerViewerModal extends I.Modal {
     }
 
     const box = contentEl.createEl("div", {
-      attr: { style: "border-radius:14px;overflow:hidden;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)" },
+      attr: { style: "flex:1;min-height:0;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)" },
     });
     const showError = (message) => {
       box.empty();
@@ -142,20 +144,13 @@ class ExplainerViewerModal extends I.Modal {
       });
     };
 
-    // Resize listener registered before the async load; onClose removes it. Explainer pages never
-    // post engram-quest-solved.
+    // Message listener registered before the async load; onClose removes it. The iframe fills the
+    // window and the page scrolls inside it, so the page's resize messages are not needed.
     this._handler = (event) => {
       if (!this._isOpen) return;
       const frame = this._iframe;
       if (frame && event.source && event.source !== frame.contentWindow) return;
       const data = event.data || {};
-      if (data && data.type === "engram-quest-resize" && frame) {
-        // Cap to the viewport minus the modal chrome; when capped the page's own document scrolls.
-        const win = (typeof activeWindow !== "undefined" && activeWindow) || window;
-        const cap = Math.max(360, Math.floor((win.innerHeight || 900) * 0.86));
-        const next = Math.max(180, Math.min(cap, Math.round(Number(data.height) || 520)));
-        frame.style.height = next + "px";
-      }
       if (data && data.type === "engram-quest-render-error" && frame && event.source === frame.contentWindow) {
         showInvalidSpec([String(data.message)], this._specCard);
         this._iframe = null;
@@ -193,11 +188,12 @@ class ExplainerViewerModal extends I.Modal {
         }
         if (!this._isOpen) return;
         const iframe = box.createEl("iframe", {
+          cls: "lh-doc-iframe",
           attr: {
             sandbox: "allow-scripts",
             srcdoc: html,
             // A composed page paints its own themed background; older pages assume white.
-            style: `display:block;width:100%;height:520px;border:0;background:${hasSpec ? "transparent" : "white"};`,
+            style: `background:${hasSpec ? "transparent" : "white"};`,
           },
         });
         this._iframe = iframe;

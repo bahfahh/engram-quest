@@ -2,6 +2,7 @@
 
 const I = require("obsidian");
 const { useBack } = require("../ui/back-nav");
+const { addExpandToggle } = require("../ui/expand-frame");
 const { t, getLocale } = require("../i18n");
 const { assetUrl } = require("../assets");
 const {
@@ -179,6 +180,8 @@ class QuestViewerModal extends I.Modal {
     // The map art is picked per theme, so a theme switch redraws it.
     watchTheme(this, { vars: true, onChange: () => { if (this.state) this.render(); } });
     this.contentEl.addClass("qm-viewer-body");
+    // The map is sized from the width it has, so a window that changes size draws it again.
+    addExpandToggle(this, this.plugin.settings, () => { if (!this._closed && this.state) this.render(); });
     await this.reload();
     if (this._closed) return;
     this.render();
@@ -280,7 +283,8 @@ class QuestViewerModal extends I.Modal {
 
     // Header
     const header = this.contentEl.createEl("div", {
-      attr: { style: "display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-bottom:.5px solid var(--sep);background:var(--card);flex-wrap:wrap;" },
+      // Desktop right padding clears Obsidian's close (X) and the maximize button beside it.
+      attr: { style: `display:flex;align-items:flex-start;gap:12px;padding:14px ${isMobile ? 18 : 84}px 14px 18px;border-bottom:.5px solid var(--sep);background:var(--card);flex-wrap:wrap;` },
     });
     const main = header.createEl("div", { attr: { style: "flex:1;min-width:0;" } });
     main.createEl("div", {
@@ -340,7 +344,7 @@ class QuestViewerModal extends I.Modal {
       // big they can be (src/quest/map-layout.js). On a phone the map may be wider than the screen.
       const pad = isMobile ? 12 : 18;
       const windowWidth = Math.round(window.innerWidth * 0.96);
-      const contentWidth = this.contentEl.clientWidth || (isMobile ? windowWidth : Math.min(windowWidth, 1040));
+      const contentWidth = this.contentEl.clientWidth || (isMobile ? windowWidth : Math.min(Math.round(window.innerWidth * 0.86), 1400));
       const layout = computeMapLayout({
         positions,
         bosses: nodes.map((node) => Boolean(node.boss || node.type === "boss")),
@@ -354,6 +358,8 @@ class QuestViewerModal extends I.Modal {
       const stageStyles = [
         "position:relative",
         `width:${layout.stageWidth}px`,
+        // A window wider than the map keeps the map in the middle.
+        "margin:0 auto",
         "border-radius:16px",
         "border:1px solid var(--background-modifier-border)",
         "box-shadow:0 10px 30px rgba(15,23,42,.08)",

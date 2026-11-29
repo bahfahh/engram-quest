@@ -2,6 +2,7 @@
 
 const obsidian = require("obsidian");
 const { useBack } = require("../ui/back-nav");
+const { addExpandToggle } = require("../ui/expand-frame");
 const { isHtmlQuestNode, resolveImageOcclusionRect, resolveQuestHtmlPath } = require("./helpers");
 
 function attachImgZoom(el){
@@ -1241,6 +1242,8 @@ function openQuestChapterModal(app, nodes, activeIndex, styleName, difficulty, s
     });
   }
   modal.onClose = runCleanups;
+  // A page the AI made gets a window as wide as a lesson's, with the maximize button; a quiz keeps its size.
+  let setExpandable = addExpandToggle(modal, settings);
   let theme = deps.getQuestTheme(styleName, currentIndex, {
     ocean: { colors: [{ g1: "#60a5fa", g2: "#2563eb" }] },
     forest: { colors: [{ g1: "#4ade80", g2: "#16a34a" }] },
@@ -1251,8 +1254,9 @@ function openQuestChapterModal(app, nodes, activeIndex, styleName, difficulty, s
   function showComplete() {
     let zh = isZh(deps, settings);
     modal.contentEl.empty();
-    modal.modalEl.classList.remove("qm-modal-frame-lg");
+    modal.modalEl.classList.remove("qm-modal-frame-lg", "qm-modal-frame-xl");
     modal.modalEl.classList.add("qm-modal-frame", "qm-modal-frame-sm");
+    setExpandable(false);
     modal.contentEl.classList.add("qm-modal-body");
     let wrap = modal.contentEl.createEl("div", { attr: { style: "flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;text-align:center;gap:16px;" } });
     wrap.createEl("div", { attr: { style: "font-size:64px;line-height:1;" } }).textContent = "🏆";
@@ -1272,8 +1276,10 @@ function openQuestChapterModal(app, nodes, activeIndex, styleName, difficulty, s
     let zh = isZh(deps, settings);
     runCleanups();
     modal.contentEl.empty();
-    modal.modalEl.classList.remove("qm-modal-frame-sm");
-    modal.modalEl.classList.add("qm-modal-frame", "qm-modal-frame-lg");
+    let isHtmlPage = isHtmlQuestNode(node);
+    modal.modalEl.classList.remove("qm-modal-frame-sm", "qm-modal-frame-lg", "qm-modal-frame-xl");
+    modal.modalEl.classList.add("qm-modal-frame", isHtmlPage ? "qm-modal-frame-xl" : "qm-modal-frame-lg");
+    setExpandable(isHtmlPage);
     modal.contentEl.classList.add("qm-modal-body");
 
     modal.contentEl.createEl("div", { attr: { style: "height:6px;background:var(--background-modifier-border);flex-shrink:0" } })

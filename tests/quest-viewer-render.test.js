@@ -158,8 +158,8 @@ describe("quest map window", () => {
     const { root } = await openViewer({ width: 1280 });
     const { stage, wrap, stageWidth, pad, discs } = mapGeometry(root);
     expect(css(stage, "min-width")).toBeUndefined();
-    // The window is 1040 wide with a 280 side panel; the map and its padding have to fit beside it.
-    expect(stageWidth + pad.left + pad.right).toBeLessThanOrEqual(1040 - 280);
+    // The window is 86% of 1280 (at most 1400) with a 280 side panel; the map and its padding fit beside it.
+    expect(stageWidth + pad.left + pad.right).toBeLessThanOrEqual(Math.min(Math.round(1280 * 0.86), 1400) - 280);
     expect(css(wrap, "overflow")).toBe("auto"); // a short window scrolls the map instead of cutting it
     expect(discs.every((disc) => disc.size <= 110 && disc.size >= 44)).toBe(true);
     // The boss, at the top of the map, is not cut by its edge.
