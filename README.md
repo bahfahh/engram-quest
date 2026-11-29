@@ -123,6 +123,7 @@ Turns a note, a topic or a Lesson Academy course into a practice map where you f
 
 - **One package per quest** — a map and one self-contained interactive page per mission, saved in `engram-quest/quests/` and opened from the Quest Map page
 - **Difficulty tiers** — Easy / Medium / Hard, ask your AI for the level you need
+- **You set the budget** — a quest takes a while to build, so the AI estimates the time first and offers a few options (how many missions, whether the boss branches)
 - **Boss Battle** — a final applied case that tests judgment, sequencing, tradeoffs, or diagnosis
 - **Progress is safe** — scores and completion live in `engram-quest/state/`, apart from the quest, so AI can update a quest without wiping your progress
 - Older quests written as a `quest-map` block inside a note still open
@@ -139,6 +140,7 @@ Tell the AI what you want to learn — it builds a course of interactive HTML le
 
 - **Goal-first** — the skill asks *why* you're learning and your current level, so a .NET dev learning React gets a different course than a designer would
 - **Outline-first** — it shows the course plan for your approval before generating (changing the plan is cheap; regenerating lessons is not)
+- **You set the budget** — when a course will take a while to build, the AI estimates the time and offers a few options, each saying what that time buys; a standing wish such as "always the most detailed" is kept in your custom area
 - **Vault-aware** — point it at your existing notes and the course connects to what you already know
 - **Web-verified** — for fast-moving tech topics it checks the web and cites sources, instead of guessing
 - **Concept-map steps** — courses can mix in native Obsidian Canvas maps (learning maps, comparisons, classifications) that open in a real Canvas tab, fully draggable and annotatable
@@ -197,7 +199,7 @@ Track your learning milestones with 3D-rendered icons and rarity tiers — from 
 
 ![Deep Dive](assets/guide/deepdive_english.webp)
 
-When a flashcard is too hard to understand, hit **Queue deep dive** during review. The AI diagnoses why the card failed you (too hard? too terse? missing context?) and generates a self-contained, illustrated deep-dive page — problem first, then the big-picture map, a memory anchor metaphor, a layered walkthrough, and common confusions, ending back at your original card. Deep dives carry **no schedule of their own**: the original card keeps reviewing, and if it keeps failing, the page is automatically rewritten from a shallower entry point. You can also ask directly — *"Make a deep dive about the data flywheel."* The same skill makes **Insight** pages: point it at a topic, a course or a folder of notes and it shows how the pieces fit together and what follows from them. The Deep Dive page appears in the Memory group once Pro is active. Its progress bar splits pages into **completed, read and unread**; opening a page marks it read, and only your own ✓ marks it completed. Star the ones worth revisiting.
+When a flashcard is too hard to understand, hit **Queue deep dive** during review. The AI diagnoses why the card failed you (too hard? too terse? missing context?) and generates a self-contained, illustrated deep-dive page — problem first, then the big-picture map, a memory anchor metaphor, a layered walkthrough, and common confusions, ending back at your original card. Deep dives carry **no schedule of their own**: the original card keeps reviewing, and if it keeps failing, the page is automatically rewritten from a shallower entry point. You can also ask directly — *"Make a deep dive about the data flywheel."* When an idea has depth, the page comes in layers: the answer first, then the reasons and cases as layers you can open or skip, still a page to read with no questions and no score (building these needs Node.js where your AI runs; without it you get the standard page). The same skill makes **Insight** pages: point it at a topic, a course or a folder of notes and it shows how the pieces fit together and what follows from them. The Deep Dive page appears in the Memory group once Pro is active. Its progress bar splits pages into **completed, read and unread**; opening a page marks it read, and only your own ✓ marks it completed. Star the ones worth revisiting.
 
 ---
 
@@ -463,6 +465,7 @@ Anki 解決「何時複習」。EngramQuest 解決「如何真正記住」 — �
 
 - **一個任務地圖一個資料夾** — 一張地圖，每個任務一頁獨立的互動頁面，存在 `engram-quest/quests/`，從 Quest Map 頁打開
 - **難度分級** — Easy / Medium / Hard，跟 AI 要你需要的程度
+- **時間由你決定** — 做一張任務地圖要一段時間，AI 會先估時間、給幾個選項（幾個任務、Boss 要不要分支）
 - **Boss Battle** — 章末的整合案例，測判斷、排序、取捨或診斷能力
 - **進度安全** — 分數和完成度存在 `engram-quest/state/`，和任務本身分開，AI 更新關卡時不會洗掉你的進度
 - 以前寫在筆記裡的 `quest-map` 區塊照樣能打開
@@ -479,6 +482,7 @@ Anki 解決「何時複習」。EngramQuest 解決「如何真正記住」 — �
 
 - **目標導向** — skill 會先問你*為什麼*學、現在的程度，所以 .NET 工程師學 React 拿到的課，和設計師學 React 完全不同
 - **課綱先行** — 生成前先給你課程大綱確認（改大綱很便宜，重生成課程很貴）
+- **時間由你決定** — 課程要做比較久時，AI 會先估時間、給幾個選項，每個寫明這段時間換到什麼；「以後都做最詳細的」這類長期偏好記在你的自訂區
 - **讀懂你的 vault** — 指向你既有的筆記，課程就和你已知的知識連在一起
 - **網路查證** — 對快速更新的技術主題會查網路並附上來源，而不是瞎猜
 - **概念圖課時** — 課程可穿插 Obsidian 原生 Canvas 概念圖（學習地圖、對比、分類），在真正的 Canvas 分頁開啟，可自由拖拉、加註記
@@ -537,7 +541,7 @@ Anki 解決「何時複習」。EngramQuest 解決「如何真正記住」 — �
 
 ![深入解析](assets/guide/deepdive_中文.webp)
 
-複習時遇到看不懂的卡，按「**加入解析佇列**」標記它。AI 會診斷這張卡為什麼難（內容太難？描述太簡略？缺乏脈絡？），生成一頁自包含的圖解深入解析——先講它解決什麼問題，再給宏觀地圖、記憶錨比喻、逐層拆解與常見混淆，最後回到你原本的卡片。解析頁**沒有自己的排程**：原卡照常複習，若持續答錯，解析會自動用更淺的切入點重寫。也可以直接說 — *「幫我做一份資料飛輪的深入解析。」* 同一個 skill 也做**洞見**頁：指定一個主題、一門課或一個資料夾的筆記，它會整理出這些內容怎麼連在一起、可以推出什麼。啟用 Pro 後，深入解析會出現在記憶分組。進度條把解析頁分成**已完成、已讀、未讀**；點開就算已讀，只有你自己按 ✓ 才算完成。值得再看的可以加星。
+複習時遇到看不懂的卡，按「**加入解析佇列**」標記它。AI 會診斷這張卡為什麼難（內容太難？描述太簡略？缺乏脈絡？），生成一頁自包含的圖解深入解析——先講它解決什麼問題，再給宏觀地圖、記憶錨比喻、逐層拆解與常見混淆，最後回到你原本的卡片。解析頁**沒有自己的排程**：原卡照常複習，若持續答錯，解析會自動用更淺的切入點重寫。也可以直接說 — *「幫我做一份資料飛輪的深入解析。」* 概念有深度時，這頁會做成分層頁：先給答案，原因與案例收成可以展開或跳過的層，仍然是閱讀頁，不出題、不計分（做分層頁需要 AI 那台電腦有 Node.js，沒有就照一般解析頁做）。同一個 skill 也做**洞見**頁：指定一個主題、一門課或一個資料夾的筆記，它會整理出這些內容怎麼連在一起、可以推出什麼。啟用 Pro 後，深入解析會出現在記憶分組。進度條把解析頁分成**已完成、已讀、未讀**；點開就算已讀，只有你自己按 ✓ 才算完成。值得再看的可以加星。
 
 ---
 

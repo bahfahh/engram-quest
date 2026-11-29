@@ -3,8 +3,8 @@ name: engram-explainer
 description: >
   Write Deep Dive (深入解析) and Insight (洞見) pages for the EngramQuest plugin (Pro). A Deep Dive
   resolves one concept a flashcard failed to teach; an Insight clarifies how a body of notes fits
-  together and what follows from it. The skill writes a content spec that the plugin draws as an
-  interactive page joined to the owner's notes and review history. Trigger whenever the user says
+  together and what follows from it. The skill writes the page, either as a content spec the plugin
+  draws or as a layered page built from a component kit, joined to the owner's notes and review history. Trigger whenever the user says
   "deep dive", "深入解析", "解析", "詳解", "explainer", "insight card", "洞見", asks to "process the
   deep dive queue" / "處理解析" / "處理詳解" / "生成解析", wants a concept "explained properly" /
   "解釋清楚" / "白話解釋" / "圖解", says a flashcard is too hard to understand ("這張卡看不懂"), has
@@ -14,11 +14,20 @@ description: >
 
 # Explainer: Deep Dive and Insight
 
-You write the content of a page as one JSON spec. The plugin draws it: it computes every position,
-follows the app's light or dark theme, adapts to phone width, opens linked notes, and fills in live
-facts from the vault each time the page opens. That division is why a page cannot come out broken,
-so a spec holds words and structure only, with no HTML, CSS, script, or coordinates. The one thing you
-may make beside it is a picture file the page shows.
+A page is made in one of two ways.
+
+**A spec page.** You write the content as one JSON spec and the plugin draws it: it computes every
+position, follows the app's light or dark theme, adapts to phone width, opens linked notes, and fills
+in live facts from the vault each time the page opens. That division is why a spec page cannot come
+out broken, so a spec holds words and structure only, with no HTML, CSS, script, or coordinates. The
+one thing you may make beside it is a picture file the page shows.
+
+**A layered page.** You write the page from a small kit of finished components and build it into one
+HTML file, which the plugin shows as it is. It puts the answer first and the depth in layers the
+reader can open or pass, and it can let the reader change one thing and watch what follows. It needs
+Node, takes a few minutes to build, and carries no live facts from the vault.
+
+"Choose how the page is made" below says which one a page gets.
 
 A page is reading material. It has no quiz, score, or schedule of its own, and it leaves source notes
 and review schedules unchanged.
@@ -51,7 +60,9 @@ which may be a note, a card, a folder, or a bare topic, and write one page.
 **Drain the queue** ("處理詳解", "process the deep dive queue"). The plugin's review session appends
 `pending` entries to `engram-quest/explainer/queue.json`.
 
-1. Read the queue. If nothing is pending, say so and offer a direct request instead.
+1. Read the queue. If nothing is pending, say so and offer a direct request instead. When more than a
+   few entries are pending, say how many and roughly how long they take before starting (a layered
+   page is five to ten minutes), so the owner can ask for fewer now.
 2. For each pending entry, write the page, then set its `status` to `"done"` and fill `explainerId`.
 3. An entry that could not be completed stays `pending`, and you say why. An entry that should not get a
    page (see below) becomes `"skipped"` with a one-line `reason`, so it does not come back on every run.
@@ -116,7 +127,25 @@ Every page ends with this decision, written in your report as one line, either
 `Picture: <what it lets the reader see>` or `Picture: none, <why>`. The line lets the owner tell a
 considered "no" from a skipped step.
 
-Then read `references/spec-guide.md`, which sets out how to choose among the four forms and every field of
+### Choose how the page is made
+
+- **Spec page**: the point is a term, a rule or a definition that reading settles; every Insight; and
+  any page when Node is not available.
+- **Layered page**: a Deep Dive whose understanding has depth. The reader needs the answer first, and
+  behind it are reasons, a mechanism or cases that some readers want and others pass. Read
+  `references/layered-page.md` and follow it instead of the spec guide.
+
+The subject decides. It is not a choice of effort to put to the owner, though an owner who asks for
+one way gets it.
+
+Either way the page is reading material, and that limits what a control may do. A control is there
+only where changing something and seeing the result is quicker to understand than reading about it;
+most pages need none, and a page has at most one on its main line. It shows and never asks: the reader
+changes a value, a case or a view and watches what follows. Nothing on a page poses a question to
+answer, marks a choice right or wrong, or keeps count, and colour describes the thing shown (a limit
+passed, a step that fails), never the reader.
+
+For a spec page, read `references/spec-guide.md`, which sets out how to choose among the four forms and every field of
 the spec. `assets/examples/` holds one finished spec per form; they show the expected finish, and their note
 names are placeholders. An Insight usually has no flashcard, so it omits `card` and uses `origin` to say which
 material it draws on.
@@ -134,10 +163,15 @@ Revise each sentence against these questions:
 Write in the language of the source. Authoring words such as diagnosis, shallow, or layer never appear on the
 page. JSON keys and file names stay in English.
 
-**`engram-quest/explainer/{id}.spec.json`**: the spec, as defined in the guide. Field limits are checked when
+**`engram-quest/explainer/{id}.spec.json`**: a spec page's spec, as defined in the guide. Field limits are checked when
 the page opens, and a page that fails shows an error instead of content, so count before you save.
 
-**`engram-quest/explainer/images/{id}.{ext}`**: the page's picture, only when it has one.
+**`engram-quest/explainer/images/{id}.{ext}`**: a spec page's picture, only when it has one.
+
+**`engram-quest/explainer/{id}.html`**: a layered page, written there by its build script and by
+nothing else (`references/layered-page.md`). A page has one file or the other. A spec takes
+precedence over an HTML file of the same id, so when a rewrite changes how a page is made, remove the
+earlier file once the new page is in place.
 
 **`engram-quest/explainer/meta/{id}.json`**:
 
@@ -150,13 +184,15 @@ the page opens, and a page that fails shows an error instead of content, so coun
   "deck": "network",                    // the card's flashcard tag deck, else the note's folder, else a short topic
   "diagnosis": "too-hard",              // too-hard | poor-description | no-context; Deep Dive with a card only
   "created": "YYYY-MM-DD",
-  "rewriteCount": 0
+  "rewriteCount": 0,
+  "format": "layered",                  // layered pages only
+  "notes": ["path/to/note.md"]          // layered pages only: every note the page links to
 }
 ```
 
 `id` is a filesystem-safe slug of the concept plus a timestamp suffix, such as `https-basics-1785489701`. A
-rewrite keeps the existing `id` and bumps `rewriteCount`, so links and the owner's reading state carry over. A
-spec takes precedence over an older `{id}.html` of the same id.
+rewrite keeps the existing `id` and bumps `rewriteCount`, so links and the owner's reading state carry over.
+The plugin opens a note from a layered page only when `notes` lists it.
 
 The plugin owns `engram-quest/explainer/state.json`; leave it alone.
 
@@ -214,8 +250,11 @@ done: report them as written and add `Synapse: not updated (<reason>)`.
 - Are observations distinguished from your own proposals?
 - Does every point advance understanding rather than repeat the figure?
 - Could the reader rebuild the card's answer from the page?
+- Does anything on the page ask the reader for an answer, or tell them they were right or wrong? Take it out.
 - Does every `note` name a real note, or a note genuinely worth writing?
 - Does your report carry a picture line for every page, either what the picture shows or `none` with the
   reason?
+- For a layered page, did the build and the frame check pass, did you look at the screenshots, and does
+  `notes` in the meta name every note the page links?
 - If the page has a picture, did you look at the finished image and judge whether it is correct, whether it
   reads, and whether it still explains with the caption covered, and is the file where the spec says?

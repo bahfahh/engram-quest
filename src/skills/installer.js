@@ -105,7 +105,17 @@ function createInstaller(embeddedOverride) {
       { source: "quest-map/scripts/list_quest_icons.sh", target: "scripts/list_quest_icons.sh" },
       { source: "quest-map/scripts/build_quest.py", target: "scripts/build_quest.py" },
       { source: "quest-map/assets/quest-base.css", target: "assets/quest-base.css" },
-      { source: "quest-map/assets/quest-base.js", target: "assets/quest-base.js" }
+      { source: "quest-map/assets/quest-base.js", target: "assets/quest-base.js" },
+      { source: "quest-map/references/mission-schema.md", target: "references/mission-schema.md" },
+      { source: "shared/time-budget.md", target: "references/time-budget.md" },
+      { source: "quest-map/scripts/build.mjs", target: "scripts/build.mjs" },
+      { source: "quest-map/scripts/bots.mjs", target: "scripts/bots.mjs" },
+      { source: "quest-map/scripts/blind.mjs", target: "scripts/blind.mjs" },
+      { source: "quest-map/scripts/check_play.mjs", target: "scripts/check_play.mjs" },
+      { source: "shared/check-frame.mjs", target: "scripts/check-frame.mjs" },
+      { source: "quest-map/assets/quest-score.js", target: "assets/quest-score.js" },
+      { source: "quest-map/assets/quest-player.js", target: "assets/quest-player.js" },
+      { source: "quest-map/assets/quest-player.css", target: "assets/quest-player.css" }
     ],
     "review-deck": [
       { source: "review-deck/skills.md", target: "SKILL.md" },
@@ -136,7 +146,9 @@ function createInstaller(embeddedOverride) {
       { source: "lesson-academy/references/visual-teaching.md", target: "references/visual-teaching.md" },
       { source: "lesson-academy/assets/lesson-base.css", target: "assets/lesson-base.css" },
       { source: "lesson-academy/assets/lesson-base.js", target: "assets/lesson-base.js" },
-      { source: "lesson-academy/scripts/build_lesson.py", target: "scripts/build_lesson.py" }
+      { source: "lesson-academy/scripts/build_lesson.py", target: "scripts/build_lesson.py" },
+      { source: "shared/time-budget.md", target: "references/time-budget.md" },
+      { source: "shared/check-frame.mjs", target: "scripts/check-frame.mjs" }
     ],
     "synapse": [
       { source: "synapse/skills.md", target: "SKILL.md" },
@@ -155,7 +167,20 @@ function createInstaller(embeddedOverride) {
       { source: "explainer/assets/examples/machine.spec.json", target: "assets/examples/machine.spec.json" },
       { source: "explainer/assets/examples/contrast.spec.json", target: "assets/examples/contrast.spec.json" },
       { source: "explainer/assets/examples/map.spec.json", target: "assets/examples/map.spec.json" },
-      { source: "explainer/assets/examples/reading.spec.json", target: "assets/examples/reading.spec.json" }
+      { source: "explainer/assets/examples/reading.spec.json", target: "assets/examples/reading.spec.json" },
+      { source: "explainer/references/layered-page.md", target: "references/layered-page.md" },
+      { source: "explainer/scripts/build_page.mjs", target: "scripts/build_page.mjs" },
+      { source: "shared/check-frame.mjs", target: "scripts/check-frame.mjs" },
+      { source: "explainer/assets/react-kit/package.json", target: "assets/react-kit/package.json" },
+      { source: "explainer/assets/react-kit/tailwind.config.js", target: "assets/react-kit/tailwind.config.js" },
+      { source: "explainer/assets/react-kit/page/index.html", target: "assets/react-kit/page/index.html" },
+      { source: "explainer/assets/react-kit/page/main.tsx", target: "assets/react-kit/page/main.tsx" },
+      { source: "explainer/assets/react-kit/src/kit/frame.ts", target: "assets/react-kit/src/kit/frame.ts" },
+      { source: "explainer/assets/react-kit/src/kit/theme.css", target: "assets/react-kit/src/kit/theme.css" },
+      { source: "explainer/assets/react-kit/src/kit/ui.tsx", target: "assets/react-kit/src/kit/ui.tsx" },
+      { source: "explainer/assets/react-kit/src/kit/blocks.tsx", target: "assets/react-kit/src/kit/blocks.tsx" },
+      { source: "explainer/assets/react-kit/src/components/ui/popover.tsx", target: "assets/react-kit/src/components/ui/popover.tsx" },
+      { source: "explainer/assets/react-kit/src/lib/utils.ts", target: "assets/react-kit/src/lib/utils.ts" }
     ]
   };
 

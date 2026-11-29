@@ -22,6 +22,11 @@ A quest package the plugin opens from its Quest Map tab:
 - a `meta.json` describing the map and its nodes
 - one self-contained HTML file per mission and boss node
 
+A mission page is made in one of two ways. Most are written as **mission data**: a JSON file
+that says what is on the desk, what the learner does to it and what each decision leads to, and
+that a shared player draws, scores and checks. A mission whose ability the player cannot
+express is **written by hand** on the same house style. Flow step 5 says how to choose.
+
 `references/html-first-contract.md` has the exact shape and what the plugin does with it.
 Progress and scores are kept by the plugin in `engram-quest/state/`, never in the package or the
 source note.
@@ -66,11 +71,13 @@ subject, and working that out is the job; nothing here is a layout to reproduce.
    several at once, in a situation where an early decision changes what comes later.
 7. **A quest does not teach.** A briefing gives the context needed to start, nothing more. If
    the learner would need a new idea explained, that idea belongs in a lesson.
-8. **One house style, any mission.** `assets/quest-base.css` and `assets/quest-base.js` fix the
-   look and the contract with the plugin. What is on the desk and what the learner does to it
-   is designed for this mission. Two quests on different subjects should look like the same
-   publisher and ask for completely different things; reusing a mission's layout because it
-   exists is the failure to avoid.
+8. **One frame, any mission.** The house style (`assets/quest-base.css`, `assets/quest-base.js`)
+   and the shared player fix the look, the order of a judgment (the material, the action, its
+   consequence, the reason) and the contract with the plugin, so every quest reads as the same
+   publisher's work. What is on the desk and what the learner does to it come from this
+   subject. Two quests on different subjects may share their frame; they do not share their
+   material or their actions. If a mission's content could be replaced by another subject's
+   without changing what the learner does, it was not designed for its subject.
 
 `references/mission-design.md` works these out: finding the situation, choosing material,
 designing the action and its consequence, scoring, difficulty, and the boss. Read it before
@@ -85,32 +92,70 @@ planning a quest.
    part of it is only planned or too thin to practise from, leave that part out and tell the
    user what the quest does not cover.
 2. **Name the abilities** (principle 1).
-3. **Plan the quest in a few lines per node**: the ability, the situation, what is on the desk,
-   what the learner does, what the material shows in return, and what the score is made of. A
-   plan that reads as a question followed by options is not ready; one that says what the
-   learner has their hands on is. Use as many missions as there are abilities worth practising —
-   usually a handful — and prefer a few rich missions to many thin ones.
-4. **Write `meta.json`** as `references/html-first-contract.md` describes.
-5. **Write each mission** on the house style, following `references/html-quality.md` (read it
-   before the first mission: the plugin's frame silently blocks several ordinary browser
-   features).
-6. **Build** with `scripts/build_quest.py`, then **play every mission**; both steps are in
-   `references/html-quality.md`, section 7.
-7. **Tell the user** what the quest practises, what it leaves out, and where to open it
-   (EngramQuest → Quest Map).
+3. **Settle how much to build**, by the procedure in `references/time-budget.md`; the quest's
+   own numbers are under "How much to build" below.
+4. **Write the facts and the plan**, two short working files in the quest's `missions/` folder
+   that every mission is then written from, so the nodes agree with each other and with the
+   source:
+   - `facts.md`: what the missions' judgments rest on. Each fact with where it comes from and
+     whether it was verified.
+   - `plan.md`: a few lines per node. The ability, the situation, what is on the desk, what the
+     learner does, what the material shows in return, and what the score is made of.
+
+   A plan that reads as a question followed by options is not ready; one that says what the
+   learner has their hands on is. Use as many missions as there are abilities worth practising,
+   usually a handful, and prefer a few rich missions to many thin ones.
+5. **Choose how each mission is made**, and write it into the plan. Mission data for the shared
+   player is the default (`references/mission-schema.md`): the learner chooses, marks, orders,
+   sets a value, allocates, configures or classifies, on documents, tables, sheets, charts,
+   notes and diagrams. Write a mission by hand (`references/html-quality.md`) when the ability
+   needs what the player does not have: writing the missing piece in the learner's own words,
+   building something from parts, running a setting and watching the thing respond, choosing
+   where to look, material that is an image, a boss whose state stays on the page. The ability
+   decides the route; an ability is never bent to fit the player.
+6. **Write the missions** from the two files. Where the tool you run in can hand work to
+   parallel agents, give each mission node to one, with the two files and the schema as its
+   only reading, and write the boss after the missions it draws on.
+7. **Write `meta.json`** as `references/html-first-contract.md` describes.
+8. **Build.** Player missions: `node scripts/build.mjs engram-quest/quests/{questSlug}`. It
+   spreads the positions of the right options, plays every mission with scripted players, and
+   builds only the missions they accept; `references/mission-schema.md` explains what they
+   reject and why. Hand-written missions: `scripts/build_quest.py`, as
+   `references/html-quality.md` section 7 describes.
+9. **Check** as "Before calling it done" describes.
+10. **Tell the user** what the quest practises, what it leaves out, how long it took against
+    the estimate, and where to open it (EngramQuest → Quest Map).
+
+## How much to build
+
+What `references/time-budget.md` needs to know about quests:
+
+- **Reference times.** A quest of four or five player missions, from reading the source to
+  checked and reviewed: 30 to 60 minutes. One hand-written mission: about an hour. A long
+  source and facts that must be looked up add to this.
+- **Long** is about 20 minutes or more, so a new quest is offered as options unless the amount
+  is already settled. Changing one mission of an existing quest is short.
+- **More time buys** more abilities practised (more nodes), a boss whose path branches on the
+  learner's decisions, and hand-written missions for the abilities the player cannot express.
+  It never buys teaching: a mission still explains no new idea (principle 7).
 
 ## Updating a quest
 
 Read the existing `meta.json` and missions first. A node's `id` is what the learner's progress
 is stored under: keep the `id` and filename of any node whose ability is unchanged, and replace
-only the missions whose content really changed. Never write progress into the package.
+only the missions whose content really changed. A player mission is changed in its data file
+under `missions/` and rebuilt, never in the built page; `facts.md` and `plan.md` are updated
+with it. Never write progress into the package.
 
 ## Before calling it done
 
-Play each mission as the learner would:
+Play each mission as the learner would. For a player mission, start from exactly what the
+learner is shown: `node scripts/blind.mjs show <mission.json>` prints the mission without its
+answers, and `grade` scores a set of decisions made from that view.
 
 - **It cannot be finished well without the ability**, and can be with it. Nothing in the
-  material or the wording gives the answer away.
+  goal, the material or the wording gives the answer away, and the feedback of one step does
+  not hand over the answer to a later one.
 - **The learner's hands are on the material.** If the material could be deleted and the
   questions would still make sense, it is a quiz with decoration.
 - **Every decision gets its consequence and its reason**, and the learner decides when to move
@@ -118,9 +163,23 @@ Play each mission as the learner would:
 - **The score is believable.** Each part is visible, and the total matches how well a
   practitioner would say it went.
 - **It works on a phone**, in light and dark, with a finger (`references/html-quality.md`).
+  `node scripts/check_play.mjs engram-quest/quests/{questSlug}/nodes/{nodeId}.html` plays a
+  player mission to the end in a frame like the plugin's, at phone and desktop width, and
+  reports script errors, overflow, small text and targets, and a score that differs from the
+  scorer's; `node scripts/check-frame.mjs` does the display part for a hand-written mission.
+  The first run names the one package the check needs and the command that installs it
+  outside the vault; tell the user what is about to be installed, then run it.
 - **What the mission's judgment rests on is true.** The source is the authority for its own
   conventions; facts, figures and "best practice" claims from outside it are verified, and
-  invented data is labelled as invented.
+  invented data is labelled as invented. Every verdict, figure and closing line agrees with
+  `facts.md` and claims no more than its source does.
+- **Nothing in it teaches.** A worked example, an item already marked or a hint shows how to
+  operate the control or repeats what the source taught; the closing recap repeats what the
+  feedback already said.
+
+Then have the quest read once by a reviewer that did not write it (a fresh agent, where the
+tool has them), against this list. After fixing what it sends back, re-check those points
+only. Skip the review when the user says to.
 
 ## What not to do
 

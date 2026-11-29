@@ -41,6 +41,25 @@ describe("lesson house style assets", () => {
     expect(missing).toEqual([]);
   });
 
+  it("every file a skill's build scripts load at run time is installed with them", () => {
+    const installer = fs.readFileSync(path.join(root, "src/skills/installer.js"), "utf8");
+    const sources = new Set([...installer.matchAll(/source:\s*"([^"]+)"/g)].map((m) => m[1]));
+    const skills = path.join(root, "skills");
+    const under = (dir) => fs.readdirSync(path.join(skills, dir), { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => path.relative(skills, path.join(e.parentPath || e.path, e.name)).split(path.sep).join("/"));
+    // The page kit is imported file by file when a page is built, and the quest player's scripts
+    // import each other and inline every asset: one file left out breaks the build on the user's side.
+    const needed = [
+      ...under("explainer/assets/react-kit"),
+      ...under("explainer/scripts"),
+      ...under("quest-map/assets"),
+      ...under("quest-map/scripts").filter((f) => f.endsWith(".mjs")),
+    ];
+    expect(needed.length).toBeGreaterThan(15);
+    expect(needed.filter((f) => !sources.has(f))).toEqual([]);
+  });
+
   it("the stylesheet has a scheme for every colour the plugin can give a course", () => {
     const data = fs.readFileSync(path.join(root, "src/lessons/data.js"), "utf8");
     const names = data.slice(data.indexOf("const SCHEME_NAMES"), data.indexOf("];", data.indexOf("const SCHEME_NAMES"))).match(/"([a-z]+)"/g).map((s) => s.slice(1, -1));
@@ -84,5 +103,29 @@ describe("lesson house style assets", () => {
       expect(rules).toEqual(["html.lz-dark{color-scheme:dark}"]);
       expect(css).not.toMatch(/:has\(/);
     });
+  });
+
+  const asset = (file) => fs.readFileSync(path.join(root, "skills/lesson-academy/assets", file), "utf8");
+
+  // A figure with independent yes/no conditions needs a control of the page's own; without one, lessons
+  // brought in a second component look. The switch keeps its state on itself and tells the figure.
+  it("a switch flips by itself and reports its name and state to the figure", () => {
+    const attrs = { "aria-pressed": null }, heard = [];
+    const button = {
+      dataset: { name: "export" },
+      getAttribute: (k) => attrs[k],
+      setAttribute: (k, v) => { attrs[k] = String(v); },
+      addEventListener: (type, fn) => { button.click = fn; },
+      dispatchEvent: (e) => heard.push([e.type, e.bubbles, e.detail]),
+    };
+    const classes = () => ({ toggle() {} });
+    const document = { body: { classList: classes() }, documentElement: { classList: classes() }, querySelector: () => null, querySelectorAll: (sel) => (sel === "button.tog" ? [button] : []), addEventListener() {} };
+    new Function("window", "document", asset("lesson-base.js"))({ parent: {}, addEventListener() {} }, document);
+    expect([button.type, attrs["aria-pressed"]]).toEqual(["button", "false"]);   // off until the lesson says otherwise
+    button.click();
+    button.click();
+    expect(heard).toEqual([["lz:toggle", true, { name: "export", on: true }], ["lz:toggle", true, { name: "export", on: false }]]);
+    expect(attrs["aria-pressed"]).toBe("false");
+    expect(asset("lesson-base.css")).toMatch(/\.tog\[aria-pressed=true\]\{/);
   });
 });

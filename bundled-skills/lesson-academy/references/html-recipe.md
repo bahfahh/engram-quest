@@ -150,6 +150,7 @@ the content calls for it; none is required.
 | `<section class="sec" data-pip="short name">` with a `.bar` containing `<nav class="pips">` | Section dots in the top bar that show the reader's place and jump there |
 | `<b class="t" data-ref="x">` in prose, `data-part="x"` on any part of a figure | Hovering or tapping the word lights that part and dims the rest of its `.stage` |
 | `<div class="seg" data-tabs>` with `<button data-v="a">`, and elements with `data-when="a"` in the same `<figure class="fig">` | Views of one figure; the figure also gets `data-v` and an `lz:view` event |
+| `<button class="tog" data-name="x">label<small>optional second line</small></button>` (`aria-pressed="true"` to start on) | A switch for one condition the reader turns on or off by itself. Its `aria-pressed` is the state, and the only copy of it: the markup says which switches start on, and the figure's own script reads them whenever it draws. A change sends an `lz:toggle` event that bubbles, with `detail: { name, on }`; the script listens on the figure and redraws, and draws once on load, since no event fires then |
 | `LZ.player(button, count, ms, at, go)` — `count` states, `ms` per state, `at()` returns the current index, `go(i)` shows state `i` | A play button that walks a figure through its states, restarting from the first when pressed at the last. It returns `{ stop }`; call `stop()` from the figure's own step controls |
 | `.ana` containing `<pre>` with `<b data-n="1">` marks and an `<ol>` | Marks in code pair with the numbered explanations |
 | `<button class="cp">` beside a `<pre>` | Copies the command |
@@ -181,9 +182,20 @@ shared files at their markers, and reports anything that breaks the hard rules o
 available, paste each shared file under its marker line by hand and close it with
 `/*! end lesson-base.css */` (or `.js`), so a later build can refresh it.
 
-The script cannot see layout. Sections 3 and 4 are checked by looking: if you have any way to
-render the page, view it at phone and desktop width, in light and dark, and operate every
-control once. A figure that depends on script is not finished until it has been seen working.
+The build script cannot see layout. Sections 3 and 4 are checked on the rendered page. Where
+Node is available, a second script opens the lesson in a frame like the plugin's, at phone and
+desktop width, in light and dark, taps every control once, and reports script errors, sideways
+overflow, text under 12px, controls under 36px and a height that keeps changing:
+
+```bash
+node <this skill's folder>/scripts/check-frame.mjs --sandbox "allow-scripts allow-same-origin allow-popups" --shots <a folder outside the vault> engram-quest/lessons/{courseSlug}/{filename}
+```
+
+The first time, it names the one package it needs and the command that installs it (outside
+the vault); tell the learner what is about to be installed, then run it. Look at the screenshots it saves: the script finds breakage, and only looking shows
+whether a figure says what it should. When the script cannot run, render the page any way you
+can and check the same things by eye. A figure that depends on script is not finished until it
+has been seen working.
 
 ## 8. Pitfalls
 
@@ -192,5 +204,9 @@ control once. A figure that depends on script is not finished until it has been 
 - **A figure must make its point before anyone touches it.** Choose the default state so the
   main idea is visible on load; interaction adds to it. A figure that builds up in steps rests
   on its finished state and replays from the start.
+- **A figure the learner operates adds one new thing.** Its parts and legend are first met in a
+  static figure; the operated one brings only its control. It is drawn with the page's own
+  tokens and controls (`.seg`, `.tog`, `.btn`, `.play`), so the lesson has one look, and its
+  result is on the page the moment the control changes, never at the end of an animation.
 - **A lesson cannot link to another lesson.** Name the next lesson in text.
 - **Length**: 10–20 minutes of reading. If a topic needs more, split it in the outline.

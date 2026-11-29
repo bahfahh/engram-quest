@@ -60,6 +60,7 @@ folder name; the human-readable title lives in meta.json).
 | `archived` | bool | Course hidden from the main list by the user — plugin-owned; may be absent; never set or reset it |
 | `createdAt` | string | `YYYY-MM-DD`, set once at course creation |
 | `mission` | string | Optional. What the course is for, in the learner's words and language: why they are learning this, where they start from, and whatever in their situation changes how a lesson should be built. See "The plan" below |
+| `effort` | object | Optional. How much the learner chose to have built and how long it took: `{ "choice", "estimateMinutes", "actualMinutes", "decidedAt" }`. Written and read as `time-budget.md` describes; new lessons in the course follow `choice` |
 | `lessons` | array | **Array order = display order.** No order field exists. |
 | `lessons[].id` | string | `lsn-<unix-ms>`. Unique forever; never reuse or renumber |
 | `lessons[].title` | string | Lesson title, user's language |
@@ -74,7 +75,8 @@ folder name; the human-readable title lives in meta.json).
 The skill and the plugin share this file, so writes must merge, not replace:
 
 - **Skill owns**: `title`, `topic`, `icon`, `description`, `tags`, `colorScheme`,
-  `createdAt`, `mission`, and `lessons[]` entries with `source:"skill"` (their `goal` included).
+  `createdAt`, `mission`, `effort`, and `lessons[]` entries with `source:"skill"` (their `goal`
+  included).
 - **Plugin owns**: `starred`, `archived`, the entire `completion` map, and `lessons[]` entries with
   `source:"import"` (user-imported HTML).
 - Fields the plugin doesn't know are carried through its writes unchanged, so the skill can add its own.

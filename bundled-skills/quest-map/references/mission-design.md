@@ -57,6 +57,10 @@ reading the instructions.
   available, generate it, and keep every word and number the learner must read exactly in HTML
   on or beside the image. Without image generation, draw what can be drawn; never leave a
   placeholder.
+- **Work done in a tool is shown as that tool's screen.** When the ability is exercised in a
+  settings page, a form or a console, the desk holds that screen, with its real field names and
+  a draft already filled in, and the learner corrects it as they would at work. Questions about
+  the settings describe the tool; they are not the tool.
 - **It contains what a real case contains**, including what is irrelevant. How much is
   irrelevant is one way to set difficulty.
 - **It does not contain the answer.** If a summary, a highlighted cell or the order of the
@@ -110,6 +114,12 @@ The learner decides when their work is ready, and says so with one clear action.
 3. **The learner moves on when they have read it.** The shared script shows the finish button
    with the verdict and sends the score only when it is pressed.
 
+A consequence that is a mechanism — where a flow breaks, which branch is taken, which part of
+the whole is affected — is drawn, with that part marked, and its reason is then a sentence or
+two: the diagram holds the labels and the reason holds the explanation. A diagram shown before
+the learner acts shows the structure and never the answer. A recap at the end repeats, a line
+per decision, what its feedback already said; it adds nothing.
+
 When a mission allows another try, the retry is part of the design: it costs something the
 situation would really cost (time, material, a worse position), and the score reflects it.
 When a mission has several stages, what is shown after one stage does not hand over the answer
@@ -137,6 +147,10 @@ unaided, not in how obscure the facts are:
 - how many things have to be weighed at once;
 - whether the situation says what kind of problem it is;
 - how costly a wrong step is, and whether there is room to recover.
+
+Help on an easier mission — a worked example, an item already marked, a hint — shows how the
+control works or repeats what the source taught. It never brings in an idea the learner has not
+met: that would be teaching. A harder mission is the same kind of work with the help removed.
 
 ## 7. The briefing
 
@@ -171,6 +185,6 @@ experiment each feel different, and none of them needs to look like an emergency
 - If the material were removed, would the mission still make sense? Then the material is
   decoration.
 - After committing, does the learner see what changed before they read why?
-- Would a mission on a completely different subject come out with the same layout? Then the
-  layout came from habit, not from this content.
+- Would a mission on a completely different subject come out with the same material and the
+  same action? Then they came from habit, not from this content.
 - Is anything there because missions usually have it?

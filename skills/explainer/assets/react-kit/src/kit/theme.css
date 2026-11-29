@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colour tokens. <Page accent="..."> picks one accent through <html data-accent="...">; the
+   viewer's theme message toggles .dark on <html>. */
+:root {
+  --bg: 250 249 246; --panel: 255 255 255; --sunk: 242 240 235;
+  --ink: 28 27 25; --muted: 104 101 95; --line: 222 218 209;
+  --good: 21 128 74; --bad: 194 48 45; --warn: 176 104 0;
+  --accent: 37 99 200; --accent-ink: 255 255 255;
+  color-scheme: light;
+}
+:root.dark {
+  --bg: 26 26 28; --panel: 34 34 37; --sunk: 21 21 23;
+  --ink: 236 234 229; --muted: 158 155 148; --line: 60 59 63;
+  --good: 84 200 134; --bad: 240 110 102; --warn: 236 168 64;
+  --accent: 110 160 250; --accent-ink: 14 20 34;
+  color-scheme: dark;
+}
+:root[data-accent="amber"] { --accent: 190 98 6; }
+:root.dark[data-accent="amber"] { --accent: 242 166 64; --accent-ink: 32 20 4; }
+:root[data-accent="teal"] { --accent: 12 122 114; }
+:root.dark[data-accent="teal"] { --accent: 86 204 188; --accent-ink: 6 28 26; }
+/* blue is the default accent: no override, so the .dark value above applies */
+
+html, body { margin: 0; background: rgb(var(--bg)); color: rgb(var(--ink)); }
+body { font-family: theme("fontFamily.sans"); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+.num { font-family: theme("fontFamily.mono"); font-variant-numeric: tabular-nums; }
+button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

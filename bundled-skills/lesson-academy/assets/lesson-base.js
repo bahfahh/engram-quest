@@ -1,7 +1,7 @@
 // EngramQuest lesson shared behaviour. Copy this file unchanged to the top of a lesson's <script>; the
 // lesson's own script follows it and may use LZ.$, LZ.$$, LZ.player and LZ.relight. It covers: theme,
-// section navigation, words that point at figure parts, figure views, playback, copy buttons, and the
-// understanding check. Each piece does nothing when its markup is absent, and a mistake in one piece's
+// section navigation, words that point at figure parts, figure views, switches, playback, copy buttons, and
+// the understanding check. Each piece does nothing when its markup is absent, and a mistake in one piece's
 // markup leaves the others working.
 var LZ = (function () {
   var body = document.body, $ = function (s, r) { return (r || document).querySelector(s); },
@@ -88,6 +88,17 @@ var LZ = (function () {
     }
     bs.forEach(function (b) { b.type = "button"; b.addEventListener("click", function () { pick(b.dataset.v); }); });
     pick(bs[0].dataset.v);
+  });
+
+  // A switch: button.tog turns on or off by itself and tells its figure, which redraws from the switches' state.
+  each("button.tog", function (b) {
+    b.type = "button";
+    if (b.getAttribute("aria-pressed") !== "true") b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () {
+      var on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", on);
+      b.dispatchEvent(new CustomEvent("lz:toggle", { bubbles: true, detail: { name: b.dataset.name || "", on: on } }));
+    });
   });
 
   // Playback: the button walks a figure through states 0..count-1 on a timer and stops at the last one.

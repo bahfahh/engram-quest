@@ -90,7 +90,8 @@ ls engram-quest/lessons/ 2>/dev/null
 If a matching course exists, read its `meta.json` to see the outline and which lessons are
 completed — extend it rather than starting over. Its `mission` and each lesson's `goal` are the
 plan the course was designed on; generate from them, since a title alone does not say what a
-lesson is for. A course or entry without them — made in the plugin, or written before these
+lesson is for. Its `effort`, when present, is how much the learner chose to have built; new
+lessons follow it. A course or entry without them — made in the plugin, or written before these
 fields existed — gets them first: settle the mission (Step 2) and the goal before generating,
 and record them (Step 5).
 
@@ -103,14 +104,14 @@ obsidian search query="<topic>" format=json
 
 ## Step 2: Establish the mission (any course without one)
 
-Ask the user (briefly, 2–3 questions max, skip what's already clear from the prompt):
+Ask the user (briefly, skip what's already clear from the prompt):
 
 1. **Why** do they want to learn this? (project, exam, career, curiosity)
 2. **Current level** — total beginner, some exposure, or experienced in an adjacent area?
-3. **Depth** — quick overview (3–4 lessons) or thorough path (6–10 lessons)?
 
 The answers shape the outline. A .NET backend developer learning React needs a completely
-different course than a designer learning React.
+different course than a designer learning React. How much of the course to build now is a
+separate question, settled with the outline in Step 3.
 
 The mission has to outlive this conversation, because most lessons are generated in a later one.
 Keep it as the course's `mission`: the why, the starting point, and whatever the user said about
@@ -131,6 +132,27 @@ for approval before generating (generation is expensive; outline changes are che
 Each lesson also gets a `goal`: what the learner can do after it, in the terms the user approved.
 That holds for a canvas step too — its form is not its goal. A lesson generated later is built
 toward it.
+
+### How much to build now
+
+Generating is where the learner's time and their AI's tokens go, so the amount is settled
+before generating, by the procedure in `references/time-budget.md`. What that procedure needs
+to know about lessons:
+
+- **Reference times**, per lesson: about 10 minutes when its figures are static or one of them
+  is operated by the learner; an hour or more when several are operated, or one can be
+  rearranged freely (dragged, wired, built from parts). Long sources to read and facts to look
+  up add to this.
+- **Long** is about 20 minutes or more for the whole request. One ordinary lesson is short:
+  build it.
+- **More time buys** more of the outline generated now, more figures the learner can operate,
+  and at the far end a figure they can rearrange freely. It never buys more checks: a lesson
+  has at most one, whatever the time (principle 7). A canvas step takes about as long as an
+  ordinary lesson.
+
+When options are offered, offer them with the outline, so the learner approves the plan and the
+amount together. Lessons outside the chosen amount are still written into the outline as
+planned entries, to be generated when the learner asks.
 
 ### Canvas steps in the outline
 
@@ -181,7 +203,9 @@ For each lesson, work in this order:
    the outline), the running example, the
    path (principle 5), and for each step what the learner will *see*
    (`references/visual-teaching.md`). A plan that reads as headings with bullet points under
-   them is not ready; one that names what is on screen at each step is.
+   them is not ready; one that names what is on screen at each step is. Name which figure, if
+   any, the learner operates: at most one per lesson, unless the amount the learner chose
+   covers more.
 2. **Write a single self-contained HTML file** on the house style, following
    `references/html-recipe.md` (read it before generating the first lesson — Obsidian's CSP
    silently breaks externally-loaded resources, so violations look fine to you but broken to
@@ -218,6 +242,9 @@ Critical rules:
 - **The plan is saved with the outline**: the course's `mission` and every lesson's `goal` are
   written when the outline is, whether its lessons are generated now or left planned.
   Generating a planned lesson fills in its `file`; its goal stays as it was.
+- **The amount is saved with the course**: its `effort` records what the learner chose and how
+  long the build took (`references/time-budget.md`), so later lessons are built to the same
+  depth without asking again.
 
 ## Step 6: Refresh Synapse when it is already on
 

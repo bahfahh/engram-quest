@@ -1,0 +1,176 @@
+{
+  "lang": "zh-Hant",
+  "accent": "c-cyan",
+  "title": "開跑前一晚的設定體檢",
+  "role": "接案投放顧問 · 客戶「背多分」 · 送審前一晚 22:40",
+  "situation": "「背多分」是 Android 英文單字 app（iOS 版上個月才上架）。第一輪比兩個訊息：A「通勤 5 分鐘背 20 個字」、B「我用 30 天背完多益 2,000 字」，總預算 NT$3,000、7 天。實習生照介面建議建好草稿，明早 9 點送審。",
+  "goal": "把一份 campaign 草稿改成能買到乾淨 A/B 答案的版本",
+  "sim": "客戶、app 與數字皆為虛構；設定畫面是 Ads Manager 的簡化示意",
+  "material": {
+    "budget": { "kind": "sheet", "title": "這一輪的量（同類 app 參考值）", "fields": [
+      { "label": "每組日預算", "value": "NT$215（7 天約 NT$1,505）" },
+      { "label": "參考 CPI", "value": "約 NT$22" },
+      { "label": "安裝後完成第一課", "value": "約 45%" },
+      { "label": "第 7 天還回來（D7）", "value": "約 30%" }
+    ]},
+    "events": { "kind": "diagram", "layout": "chain", "title": "每組一週買得到的優化事件",
+      "caption": "學習期大約要每週 50 次優化事件；越往下游，事件越少。",
+      "nodes": [
+        { "id": "inst", "text": "App 安裝", "sub": "一週約 68 次", "share": 1, "exit": { "text": "學得起來", "tone": "good" } },
+        { "id": "act", "text": "完成第一課（activation）", "sub": "一週約 30 次", "share": 0.45, "exit": { "text": "學習中，CPI 變貴", "tone": "warn" } },
+        { "id": "d7", "text": "D7 回訪", "sub": "第 7 天才發生，一週 1–2 次", "share": 0.03, "exit": { "text": "學習受限", "tone": "bad" } }
+      ]
+    },
+    "intern2": { "kind": "note", "title": "實習生的留言", "text": "B 的廣告我多放了幾則，讓系統自己挑。" },
+    "adsA": { "kind": "table", "title": "A 組的廣告（基準，不動）", "columns": ["廣告", "格式", "長度"], "rows": [
+      ["A-v1", "真人對鏡頭", "15 秒"],
+      ["A-v2", "螢幕錄影", "15 秒"]
+    ]}
+  },
+  "steps": [
+    {
+      "id": "s1", "skill": "改掉毀掉比較的設定", "weight": 3,
+      "rule": "兩組只讓訊息不同，其他全部一致",
+      "prompt": "打開草稿，把會讓這一輪買不到乾淨答案的設定改掉。",
+      "action": {
+        "type": "configure", "title": "Ads Manager · 背多分_第一輪_訊息測試（草稿）",
+        "groups": [
+          { "id": "camp", "label": "Campaign" },
+          { "id": "set", "label": "Ad set（兩組共用）" },
+          { "id": "aud", "label": "受眾" },
+          { "id": "ad", "label": "廣告" }
+        ],
+        "fields": [
+          { "id": "name", "group": "camp", "label": "Campaign 名稱", "fixed": "背多分_第一輪_訊息測試" },
+          { "id": "objective", "group": "camp", "label": "Campaign 目標", "input": "radio", "start": "traffic",
+            "note": "實習生：Traffic 比較便宜",
+            "options": [
+              { "value": "awareness", "text": "Awareness（認知）", "sub": "讓最多人看到並記得廣告", "level": "wrong" },
+              { "value": "traffic", "text": "Traffic（流量）", "sub": "把人帶到網站、app 或其他目的地", "level": "wrong" },
+              { "value": "engagement", "text": "Engagement（互動）", "sub": "按讚、留言、觀看影片、傳訊息", "level": "wrong" },
+              { "value": "leads", "text": "Leads（潛在顧客）", "sub": "收集名單、表單與報名", "level": "wrong" },
+              { "value": "app", "text": "App Promotion（應用程式推廣）", "sub": "安裝 app，或在 app 內完成特定動作", "level": "good" },
+              { "value": "sales", "text": "Sales（銷售）", "sub": "找出可能購買的人", "level": "wrong" }
+            ],
+            "why": "流量目標優化的是會點連結的人：點擊便宜，app 裡的結果幾乎買不到。要買 app 的結果就選 App 推廣。" },
+          { "id": "special", "group": "camp", "label": "特殊廣告類別", "fixed": "無" },
+          { "id": "cbo", "group": "camp", "label": "Advantage campaign budget", "input": "toggle", "start": "on",
+            "options": [
+              { "value": "on", "text": "開啟 · Campaign 預算每日 NT$430", "level": "wrong" },
+              { "value": "off", "text": "關閉 · 兩組各自每日 NT$215", "level": "good" }
+            ],
+            "why": "campaign 預算會提早把錢挪給頭兩天領先的那組，另一組沒機會證明自己。驗證期兩組各自 NT$215/日。" },
+          { "id": "platform", "group": "set", "label": "平台", "input": "radio", "start": "both",
+            "options": [
+              { "value": "android", "text": "只投 Android", "level": "good" },
+              { "value": "both", "text": "Android＋iOS", "level": "wrong" },
+              { "value": "ios", "text": "只投 iOS", "level": "wrong" }
+            ],
+            "why": "iOS 的安裝與 D7 有一大塊是模型估算、回報也慢；驗證訊息先只投 Android，數字才是實測。" },
+          { "id": "schedule", "group": "set", "label": "排程", "input": "select", "start": "open",
+            "options": [
+              { "value": "d14", "text": "明天 09:00 開始，14 天後結束", "level": "wrong" },
+              { "value": "d7", "text": "明天 09:00 開始，7 天後結束", "level": "good" },
+              { "value": "open", "text": "明天 09:00 開始，不設結束日", "level": "wrong" }
+            ],
+            "why": "預算只夠 7 天；不設結束日或拉到 14 天，第 8 天以後會繼續花，資料也混進去。" },
+          { "id": "geo", "group": "set", "label": "地區／語言", "fixed": "台灣／繁體中文" },
+          { "id": "attr", "group": "set", "label": "歸因設定", "fixed": "點擊後 7 天＋瀏覽後 1 天" },
+          { "id": "placement", "group": "set", "label": "版位", "input": "radio", "start": "adv",
+            "options": [
+              { "value": "manual", "text": "手動：只選 Facebook、Instagram 動態", "level": "ok" },
+              { "value": "adv", "text": "Advantage+ 版位（含 Audience Network）", "level": "good" }
+            ],
+            "why": "版位全開，拍賣池大、事件累積快；要不要排除 Audience Network，等第一輪看了版位細分再決定。" },
+          { "id": "audA", "group": "aud", "label": "A 組受眾", "fixed": "18–34 歲；興趣：英語學習、多益" },
+          { "id": "ageB", "group": "aud", "label": "B 組年齡", "input": "select", "start": "1824",
+            "options": [
+              { "value": "1834", "text": "18–34 歲", "level": "good" },
+              { "value": "1824", "text": "18–24 歲", "level": "wrong" }
+            ],
+            "why": "年齡不同，B 贏了也分不出是訊息贏還是受眾贏。" },
+          { "id": "intB", "group": "aud", "label": "B 組興趣", "input": "radio", "start": "exam",
+            "options": [
+              { "value": "exam", "text": "英檢、雅思、托福、商用英文…共 11 個", "level": "wrong" },
+              { "value": "same", "text": "英語學習、多益", "level": "good" }
+            ],
+            "why": "興趣也要和 A 一樣；寬的建議給系統一個起點，剩下讓素材去找人。" },
+          { "id": "advAud", "group": "aud", "label": "Advantage+ 受眾（兩組）", "input": "toggle", "start": "on",
+            "options": [
+              { "value": "on", "text": "開啟：年齡、興趣當作建議", "level": "good" },
+              { "value": "off", "text": "關閉：條件變成硬限制", "level": "ok" }
+            ],
+            "why": "兩組一樣開著，不影響比較；關掉只是少了找人的空間。" },
+          { "id": "count", "group": "ad", "label": "則數", "fixed": "A 組 2 則；B 組 6 則（第 3 步處理）" },
+          { "id": "enhance", "group": "ad", "label": "Advantage+ creative 增強", "input": "toggle", "start": "on",
+            "options": [
+              { "value": "on", "text": "全部開啟（配樂、字卡、裁切自動調整）", "level": "wrong" },
+              { "value": "off", "text": "關閉", "level": "good" }
+            ],
+            "why": "增強會替素材加配樂、改字卡和裁切，測的就不再是 A 原版對 B 原版。驗證期關掉。" }
+        ],
+        "result": {
+          "good": { "consequence": "送出的版本兩組只差訊息，目標也對準了 app。", "reason": "兩類問題都要改：讓兩組不再只差訊息的，和讓這一輪買不到 app 訊號的。" },
+          "ok": { "consequence": "還有幾個設定會照原樣上線，第 7 天的比較會打折。", "reason": "逐項問：兩組還只差訊息嗎？這一輪買得到 app 的訊號嗎？" },
+          "wrong": { "consequence": "照這份送審，第 7 天說不出 A 還是 B。", "reason": "介面的預設偏向幫你花錢；驗證期每個設定都要回答 A 還是 B。" }
+        }
+      }
+    },
+    {
+      "id": "s2", "skill": "選對優化事件", "show": ["budget"],
+      "rule": "優化事件要一週有量",
+      "prompt": "目標改成 App 推廣後，兩組的效能目標選哪一個？",
+      "action": { "type": "choose", "options": [
+        { "text": "App 事件：D7 回訪", "level": "wrong",
+          "consequence": "7 天只花出 38%，兩組都卡在「學習受限」。", "reason": "D7 一週幾乎不發生，演算法學不起來；D7 是你看的指標，不是給演算法的目標。",
+          "after": "events", "lit": ["d7", "d7>"] },
+        { "text": "App 安裝", "level": "good",
+          "consequence": "兩組各裝到約 68、66 個，activation 31、35，夠比。", "reason": "安裝是一週量最大的事件；activation 和 D7 留在報表和 backend 看。",
+          "after": "events", "lit": ["inst", "inst>"] },
+        { "text": "App 事件：完成第一課（activation）", "level": "ok",
+          "consequence": "花得出去，但 CPI 漲到約 NT$41，安裝只剩一半。", "reason": "一週約 30 次，學得慢、每個安裝變貴；比較還成立，樣本只有一半。",
+          "after": "events", "lit": ["act", "act>"] },
+        { "text": "先選 activation，第 4 天量不夠再改成安裝", "level": "wrong",
+          "consequence": "第 4 天改事件，兩組重新學習，前後數字接不起來。", "reason": "改優化事件會重置學習；事件在開跑前選定。",
+          "after": "events" }
+      ] }
+    },
+    {
+      "id": "s3", "skill": "B 組留哪幾則", "show": ["intern2", "adsA"],
+      "rule": "B 的廣告要和 A 成對",
+      "prompt": "B 組留 2–3 則。逐則決定留下或拿掉。",
+      "action": {
+        "type": "classify",
+        "labels": [ { "id": "keep", "text": "留下" }, { "id": "drop", "text": "拿掉" } ],
+        "items": [
+          { "id": "b1", "text": "B-v1", "sub": "真人對鏡頭 · 15 秒", "answer": "keep", "why": "和 A-v1 一樣是 15 秒真人對鏡頭，正好成對。" },
+          { "id": "b2", "text": "B-v2", "sub": "螢幕錄影 · 15 秒", "answer": "keep", "why": "對應 A-v2 的螢幕錄影。" },
+          { "id": "b3", "text": "B-v3", "sub": "AI UGC · 15 秒", "answer": "drop", "why": "A 沒有 AI UGC；B 贏了，說不定是格式贏。" },
+          { "id": "b4", "text": "B-v4", "sub": "靜態圖", "answer": "drop", "why": "A 沒有靜態圖，比到的會是格式。" },
+          { "id": "b5", "text": "B-v5", "sub": "真人對鏡頭 · 30 秒", "answer": "drop", "why": "A 的真人版是 15 秒，長度也成了變因。" },
+          { "id": "b6", "text": "B-v6", "sub": "輪播", "answer": "drop", "why": "A 沒有輪播。" }
+        ],
+        "result": {
+          "good": { "consequence": "兩組都是一支真人、一支螢幕錄影，各 15 秒。", "reason": "則數對了還不夠，格式與長度也要和 A 成對。" },
+          "ok": { "consequence": "B 組還有和 A 配不上的廣告，或拿掉了成對的那一則。", "reason": "拿 A 的格式和長度一則一則配對，配不上的就拿掉。" },
+          "wrong": { "consequence": "B 組留下的廣告和 A 對不上，比到的不只是訊息。", "reason": "一組 2–3 則，格式組合和 A 相同。" }
+        }
+      }
+    }
+  ],
+  "close": {
+    "lead": "驗證期的每個設定都問一句：它在幫我回答 A 還是 B，還是只在幫我花錢？",
+    "map": "驗證期的設定",
+    "titles": {
+      "high": "會毀掉比較的設定大多被你改掉了，第 7 天大致答得出 A 還是 B。",
+      "mid": "大部分改到了，但還有一兩處會讓第 7 天的比較打折。",
+      "low": "照這份草稿送出去，第 7 天買到的是一堆點擊和說不清的差距。"
+    }
+  },
+  "surface": [
+    { "name": "照實習生說的：介面推薦就好、KPI 是什麼就優化什麼", "picks": { "s2": 0 } },
+    { "name": "看到 Advantage+ 就關掉", "picks": { "s1": { "cbo": "off", "advAud": "off", "enhance": "off", "placement": "manual" } } },
+    { "name": "看到兩組不一樣就改成一樣", "picks": { "s1": { "ageB": "1834", "intB": "same" }, "s3": { "b1": "keep", "b2": "keep", "b3": "keep", "b4": "drop", "b5": "keep", "b6": "drop" } } },
+    { "name": "什麼都往保守改", "picks": { "s1": { "cbo": "off", "platform": "android", "schedule": "d7", "placement": "manual", "advAud": "off", "enhance": "off" }, "s2": 2 } }
+  ]
+}

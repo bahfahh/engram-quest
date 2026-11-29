@@ -25,7 +25,7 @@ class ExplainerViewerModal extends I.Modal {
     this._isOpen = false;
     this._iframe = null;
     this._dirty = false;        // reading state changed → refresh the list on close
-    this._linkableNotes = new Set(); // only notes the composed page names may be opened from it
+    this._linkableNotes = new Set(); // only notes the page names (spec, or meta.notes) may be opened from it
     this._specCard = null;
   }
 
@@ -185,6 +185,9 @@ class ExplainerViewerModal extends I.Modal {
             return;
           }
           html = await adapter.read(htmlPath);
+          // A page written as its own html file names the notes it links to in its meta; only
+          // those may be opened from it, the same rule a composed page follows.
+          if (Array.isArray(this.page.notes)) this._linkableNotes = new Set(this.page.notes.filter((n) => typeof n === "string"));
         }
         if (!this._isOpen) return;
         const iframe = box.createEl("iframe", {
@@ -192,8 +195,9 @@ class ExplainerViewerModal extends I.Modal {
           attr: {
             sandbox: "allow-scripts",
             srcdoc: html,
-            // A composed page paints its own themed background; older pages assume white.
-            style: `background:${hasSpec ? "transparent" : "white"};`,
+            // A composed page and a layered page paint their own themed background; older pages
+            // assume white.
+            style: `background:${hasSpec || this.page.format === "layered" ? "transparent" : "white"};`,
           },
         });
         this._iframe = iframe;

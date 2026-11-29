@@ -108,6 +108,13 @@ h3{margin:34px 0 10px;font-size:18px;color:var(--ink)}
 .seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--card);border:1px solid var(--line);border-radius:11px}
 .seg button{border:0;background:none;min-height:36px;padding:5px 13px;border-radius:8px;font-size:14px;line-height:1.3;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:700}
+/* a switch: one condition the reader turns on or off by itself. .seg picks one of several; this does not.
+   The box sits beside the label, and a <small> second line goes under the label, with or without a wrapper. */
+.tog{display:inline-grid;grid-template-columns:auto 1fr;column-gap:10px;align-content:center;align-items:start;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14.5px;line-height:1.4;color:var(--ink);text-align:left;cursor:pointer}
+.tog::before{content:"";grid-row:1/span 2;box-sizing:border-box;width:18px;height:18px;margin-top:1px;border:2px solid var(--muted);border-radius:5px;font-size:13px;line-height:14px;font-weight:700;text-align:center;color:var(--bg)}
+.tog[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.tog[aria-pressed=true]::before{content:"✓";background:var(--accent);border-color:var(--accent)}
+.tog small{grid-column:2;display:block;font-size:12.5px;line-height:1.45;color:var(--muted)}
 .btn{min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:14px;line-height:1.3;color:var(--ink);cursor:pointer}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}

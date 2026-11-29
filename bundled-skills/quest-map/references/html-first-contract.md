@@ -8,15 +8,22 @@ the plugin; how to design the missions is in `mission-design.md`.
 ```text
 engram-quest/quests/{questSlug}/
 ├── meta.json
-└── nodes/
-    ├── ch1-report.html
-    ├── ch2-tuning.html
-    └── boss.html
+├── nodes/
+│   ├── ch1-report.html
+│   ├── ch2-tuning.html
+│   └── boss.html
+└── missions/                 the skill's working files; the plugin never reads them
+    ├── facts.md
+    ├── plan.md
+    ├── ch1-report.json       mission data; `scripts/build.mjs` builds nodes/ch1-report.html from it
+    └── ch2-tuning.json
 ```
 
 `questSlug` is ASCII kebab-case; when the title is not ASCII, use a short English slug. The
 plugin scans `engram-quest/quests/`, reads each `meta.json`, and opens the quest in its own
-viewer. Mission files can sit in `nodes/` or beside `meta.json`.
+viewer. Mission files can sit in `nodes/` or beside `meta.json`. A mission built from data has
+its node `id` as its file name in both folders; a hand-written mission has no file in
+`missions/`.
 
 ## meta.json
 
@@ -63,6 +70,7 @@ viewer. Mission files can sit in `nodes/` or beside `meta.json`.
 | `title`, `description`, `tags` | Shown on the quest's card. Learner's language |
 | `difficulty` | `easy`, `medium` or `hard`. Also picks the map's background |
 | `createdAt` | `YYYY-MM-DD` |
+| `effort` | Optional. How much the learner chose to have built and how long it took: `{ "choice", "estimateMinutes", "actualMinutes", "decidedAt" }`, written and read as `time-budget.md` describes. The plugin ignores it |
 | `nodes` | **Array order is the path.** The learner unlocks them in this order. The plugin places them on the map itself; `x` / `y` (percent, 0–100) are used only when every node has both, for a route you have laid out and checked |
 | `nodes[].id` | What the learner's progress is stored under. Unique in the quest, and unchanged for as long as the node exercises the same ability |
 | `nodes[].title` | Shown on the map and above the mission |
@@ -84,8 +92,8 @@ Progress, scores and completion are never written to `meta.json`.
 
 The plugin reads the mission file and puts it in a sandboxed frame (`srcdoc`,
 `sandbox="allow-scripts"`). The mission and the plugin talk through three messages. The shared
-script `assets/quest-base.js` handles all three, so a mission built on the house style does not
-write them itself:
+script `assets/quest-base.js` handles all three, so a mission built on the house style, by the
+player or by hand, does not write them itself:
 
 | Message | Direction | Meaning |
 |---|---|---|
