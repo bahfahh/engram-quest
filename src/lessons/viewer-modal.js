@@ -7,6 +7,7 @@
 const I = require("obsidian");
 const { useBack } = require("../ui/back-nav");
 const { addExpandToggle } = require("../ui/expand-frame");
+const { PAGE_SCHEME_FOLLOW } = require("../ui/page-frame");
 const { t: c, interpolate: K, getLocale: _getLocale } = require("../i18n");
 const { LESSONS_DIR, markLesson, lessonCompletion, lessonTitle } = require("./data");
 
@@ -177,7 +178,7 @@ class LessonViewerModal extends I.Modal {
           cls: "lh-doc-iframe eq-white-frame",
           attr: {
             sandbox: "allow-scripts allow-same-origin allow-popups",
-            srcdoc: html + MOBILE_GRID_FIX,
+            srcdoc: html + MOBILE_GRID_FIX + PAGE_SCHEME_FOLLOW,
           },
         });
         iframe.addEventListener("load", () => {

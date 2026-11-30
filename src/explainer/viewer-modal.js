@@ -7,6 +7,7 @@
 const I = require("obsidian");
 const { useBack } = require("../ui/back-nav");
 const { addExpandToggle } = require("../ui/expand-frame");
+const { PAGE_SCHEME_FOLLOW } = require("../ui/page-frame");
 const { t: c, interpolate: K } = require("../i18n");
 const { deleteExplainer, markViewed, toggleStateFlag, queueRegenerate, EXPLAINER_DIR } = require("./data");
 const { composeSpecPage, specPath } = require("./compose");
@@ -190,14 +191,14 @@ class ExplainerViewerModal extends I.Modal {
           if (Array.isArray(this.page.notes)) this._linkableNotes = new Set(this.page.notes.filter((n) => typeof n === "string"));
         }
         if (!this._isOpen) return;
-        // A composed page and a layered page paint their own themed background; older pages
-        // assume white.
-        const paintsOwnBackground = hasSpec || this.page.format === "layered";
+        // A composed page and a layered page paint their own themed background and declare their
+        // colour scheme; older pages assume white and leave the scrollbar to the browser.
+        const themesItself = hasSpec || this.page.format === "layered";
         const iframe = box.createEl("iframe", {
-          cls: paintsOwnBackground ? "lh-doc-iframe" : "lh-doc-iframe eq-white-frame",
+          cls: themesItself ? "lh-doc-iframe" : "lh-doc-iframe eq-white-frame",
           attr: {
             sandbox: "allow-scripts",
-            srcdoc: html,
+            srcdoc: themesItself ? html : html + PAGE_SCHEME_FOLLOW,
           },
         });
         this._iframe = iframe;
