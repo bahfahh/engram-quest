@@ -84,6 +84,19 @@ describe("rating a card of a review-deck block", () => {
     expect(saved["Which port does HTTPS use?"].log[0].r).toBe(3);
   });
 
+  it("says so when the rating could not be saved, and leaves an unreadable schedule file as it is", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const adapter = adapterWith({ [HOST_SR]: "{\"Other?\":" }); // cut off in the middle
+    const original = obsidian.Notice;
+    const notices = [];
+    obsidian.Notice = class { constructor(message) { notices.push(message); } };
+    try {
+      await rate({ front: "Q?", back: "A", srMeta: null, notePath: null, scheduleNote: HOST }, adapter, 2);
+    } finally { obsidian.Notice = original; }
+    expect(notices).toEqual(["RATING_SAVE_FAILED"]);
+    expect(adapter.files[HOST_SR]).toBe("{\"Other?\":");
+  });
+
   it("still writes a card read from another note into that note's schedule file", async () => {
     const adapter = adapterWith({});
     await rate({ front: "Q?", back: "A", srMeta: null, notePath: "Other/tls.md" }, adapter, 2);

@@ -84,6 +84,7 @@ function openReviewCardModal(app, card, onDone, settings, deps) {
               });
             } catch (error) {
               console.error("review-deck: write FSRS meta failed", error);
+              new obsidian.Notice(deps.translate(settings, "RATING_SAVE_FAILED")); // as the review session does
             }
           }
 
