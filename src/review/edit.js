@@ -1,6 +1,6 @@
 "use strict";
 
-const { updateSrData, forgetHints, srFileName, loadHints, hintsPath, parseCommentCardBlock, cardFencePattern, CARD_FENCE, isFencedQaOpener } = require("./helpers");
+const { updateSrData, forgetHints, srFileName, loadHints, hintsPath, parseFlashcards, parseCommentCardBlock, cardFencePattern, CARD_FENCE, isFencedQaOpener } = require("./helpers");
 
 const { moveSynapseCardEntry } = require("./synapse");
 const { moveExplainerCardLinks } = require("../explainer/data");
@@ -341,6 +341,9 @@ async function saveTagSourceCard(app, card, newData) {
 
   await app.vault.modify(file, result.content);
 
+  // The data kept under the old front stays with it when another card in the file still has that front.
+  const frontStays = card.front !== newData.front && contentHasFront(result.content, card.front);
+
   // 2. Update hints JSON (always written under the full-path name; an old name-only file is read, not changed)
   try {
     const target = hintsPath(card.notePath);
@@ -352,7 +355,7 @@ async function saveTagSourceCard(app, card, newData) {
     // Splitting a note off an old name-only file: its own file names the note itself.
     if (loaded && loaded.path !== target && !card.notePath.startsWith("engram-review/ai-cards/")) hints.note = card.notePath;
     const oldHint = hints.cards[card.front] || {};
-    delete hints.cards[card.front];
+    if (!frontStays) delete hints.cards[card.front];
     // Keep every field the skill wrote (e.g. `source`); the editor only owns the hint text.
     hints.cards[newData.front] = {
       ...oldHint,
@@ -371,24 +374,27 @@ async function saveTagSourceCard(app, card, newData) {
     try {
       await updateSrData(app.vault.adapter, card.notePath, (srData) => {
         if (!srData[card.front]) return null;
-        srData[newData.front] = srData[card.front];
-        delete srData[card.front];
+        srData[newData.front] = frontStays ? JSON.parse(JSON.stringify(srData[card.front])) : srData[card.front];
+        if (!frontStays) delete srData[card.front];
         return srData;
       });
     } catch (e) {
       console.warn("review-edit: sr update failed", e);
     }
     // 4. The card's memory anchors are stored under its front too
-    try {
-      await moveSynapseCardEntry(app.vault.adapter, card.notePath, card.front, newData.front);
-    } catch (e) {
-      console.warn("review-edit: synapse update failed", e);
-    }
     // 5. So are its Deep Dive page and any queued request for it
-    try {
-      await moveExplainerCardLinks(app.vault.adapter, card.notePath, card.front, newData.front);
-    } catch (e) {
-      console.warn("review-edit: explainer update failed", e);
+    // (these are only moved, not copied: with a same-front card still in the file they stay with it)
+    if (!frontStays) {
+      try {
+        await moveSynapseCardEntry(app.vault.adapter, card.notePath, card.front, newData.front);
+      } catch (e) {
+        console.warn("review-edit: synapse update failed", e);
+      }
+      try {
+        await moveExplainerCardLinks(app.vault.adapter, card.notePath, card.front, newData.front);
+      } catch (e) {
+        console.warn("review-edit: explainer update failed", e);
+      }
     }
   }
 
@@ -596,8 +602,18 @@ async function deleteDeckCards(app, deck) {
 }
 
 /**
+ * True when `content` still holds a card with this front, as the loader reads it. A card's schedule,
+ * hints and anchors are stored under its front, so two cards with one front share them.
+ */
+function contentHasFront(content, front) {
+  return parseFlashcards(content).some((card) => card.front === front);
+}
+
+/**
  * Delete a single AI-generated card from its source file, SR, and hints.
  * Only operates on files under engram-review/ai-cards/ — never touches user notes.
+ * The schedule and hints go with the card only when no other card in the file has the same front:
+ * they are stored under the front, so they would otherwise be taken from the card that stays.
  * @param {object} app - Obsidian app
  * @param {object} card - card to delete (must have notePath, front, back)
  */
@@ -606,12 +622,15 @@ async function deleteTagSourceCard(app, card) {
 
   // 1. Remove the card from the ai-cards file. Supports %%card%% / :: / Q:A formats —
   //    matching the editor's parser, so %%card%% and Q:A cards no longer silently survive.
+  let frontStays = false;
   const file = app.vault.getAbstractFileByPath(card.notePath);
   if (file) {
     const content = await app.vault.read(file);
     const r = removeCardFromContent(content, card, card.back);
     if (r.modified) await app.vault.modify(file, r.content);
+    frontStays = contentHasFront(r.content, card.front);
   }
+  if (frontStays) return;
 
   // 2. Remove SR key
   try {
