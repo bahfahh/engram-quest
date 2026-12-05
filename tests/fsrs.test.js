@@ -87,6 +87,50 @@ describe("review card state transitions", () => {
   });
 });
 
+// ── relearning card (state 3): a card whose last rating was Again ─────────────
+// The first review after a lapse is an ordinary review: a correct answer grows the stability, only Again
+// is a new lapse. It used to apply the forgetting formula whatever the rating (stability 1.2 became 0.525
+// even for Easy), so the answer the learner gave made no difference.
+describe("relearning card (state 3)", () => {
+  const lapsed = { state: 3, stability: 1.2, difficulty: 7, interval: 1, repetitions: 5 };
+  const rate = (rating, card = lapsed) => computeFsrs(rating, card, SETTINGS);
+
+  it("a correct answer does not lower the stability the lapse left", () => {
+    for (const rating of [2, 3, 4]) {
+      expect(rate(rating).stability).toBeGreaterThan(lapsed.stability);
+    }
+  });
+
+  it("the rating decides the outcome: Again < Hard < Good < Easy", () => {
+    const stabilities = [1, 2, 3, 4].map((rating) => rate(rating).stability);
+    expect([...stabilities].sort((a, b) => a - b)).toEqual(stabilities);
+    expect(new Set(stabilities).size).toBe(4);
+  });
+
+  it("Easy is scheduled further out than Good, and Good no sooner than Hard", () => {
+    const [, hard, good, easy] = [1, 2, 3, 4].map((rating) => rate(rating).interval);
+    expect(easy).toBeGreaterThan(good);
+    expect(good).toBeGreaterThanOrEqual(hard);
+  });
+
+  it("a correct answer returns the card to review (2); Again is a new lapse and keeps it relearning (3)", () => {
+    expect(rate(1).state).toBe(3);
+    for (const rating of [2, 3, 4]) expect(rate(rating).state).toBe(2);
+  });
+
+  it("Again gives a one-day interval, like a lapse from review", () => {
+    expect(rate(1).interval).toBe(1);
+  });
+
+  it("is scheduled the way a review card with the same numbers is", () => {
+    for (const rating of [1, 2, 3, 4]) {
+      const { due, ...relearning } = rate(rating);
+      const { due: _due, ...review } = rate(rating, { ...lapsed, state: 2 });
+      expect(relearning).toEqual({ ...review, state: rating === 1 ? 3 : 2 });
+    }
+  });
+});
+
 // ── maxInterval cap ───────────────────────────────────────────────────────────
 describe("maxInterval cap", () => {
   it("interval never exceeds maxInterval", () => {

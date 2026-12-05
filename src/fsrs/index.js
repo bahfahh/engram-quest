@@ -92,8 +92,9 @@ function computeFsrs(rating, card, settings) {
     difficulty = c.difficulty;
     state      = 2;
     interval   = Math.min(intervalFromRetention(stability, retention), maxInterval);
-  } else if (c.state === 2) {
-    // Review
+  } else {
+    // Review (2), or relearning (3: the last rating was Again). The first review after a lapse is an
+    // ordinary review: a correct answer grows the stability, only Again is a new lapse.
     const r = retrievability(c.elapsedDays || c.interval || 1, c.stability);
     if (rating === 1) {
       state      = 3;
@@ -106,13 +107,6 @@ function computeFsrs(rating, card, settings) {
       difficulty = nextDifficulty(c.difficulty, rating);
       interval   = Math.min(intervalFromRetention(stability, retention), maxInterval);
     }
-  } else {
-    // Relearning (state 3)
-    const r = retrievability(c.elapsedDays || 1, c.stability);
-    stability  = Math.max(.1, nextStabilityForgot(c.difficulty, c.stability, r));
-    difficulty = c.difficulty;
-    state      = 2;
-    interval   = Math.min(intervalFromRetention(stability, retention), maxInterval);
   }
 
   stability  = Math.round(Math.max(.1, stability)  * 1000) / 1000;
