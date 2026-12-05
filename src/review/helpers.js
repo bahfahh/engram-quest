@@ -163,7 +163,9 @@ function parseFlashcards(markdown) {
         j++;
       }
       if (j >= lines.length) {
-        break;
+        // Never closed. Obsidian shows a lone `%%card%%` as a comment that closes itself, so the line is
+        // skipped and what follows is read as ordinary text: stopping here hid every card after it.
+        continue;
       }
       const card = parseCommentCardBlock(blockLines.join("\n"));
       if (card) cards.push(card);

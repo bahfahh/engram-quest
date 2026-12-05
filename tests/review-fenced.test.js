@@ -123,13 +123,55 @@ A: Two
     expect(cards.map((card) => card.front)).toEqual(["First?", "Second?"]);
   });
 
-  it("ignores an unclosed %%card%% block", () => {
+  it("reads an unclosed %%card%% fence as an ordinary line, so the lines after it are plain cards", () => {
+    // Obsidian shows `%%card%%` on its own as a comment that closes itself, so what follows is ordinary text.
     const md = `%%card%%
 Q: Broken?
 A:
-This should not become a card.`;
+This is read like any other Q:/A: card.`;
     const cards = parseFlashcards(md);
-    expect(cards).toHaveLength(0);
+    expect(cards.map((card) => [card.front, card.back])).toEqual([["Broken?", "This is read like any other Q:/A: card."]]);
+  });
+
+  it("keeps every card after an unclosed %%card%% fence", () => {
+    const md = `# Notes
+
+%%card%%
+Q: Why was this fence never closed?
+A: It was late.
+
+
+What port does HTTPS use? :: 443
+
+Q: Plain question?
+A: Plain answer.
+
+The {{c1::cloze}} still works`;
+    const cards = parseFlashcards(md);
+    expect(cards.map((card) => card.front)).toEqual([
+      "Why was this fence never closed?",
+      "What port does HTTPS use?",
+      "Plain question?",
+      "The [...] still works",
+    ]);
+  });
+
+  it("keeps the cards before an unclosed fence and the closed blocks that came earlier", () => {
+    const md = `%%card%%
+Q: Closed block?
+A: Yes
+%%card%%
+
+Earlier :: card
+
+%%card%%
+Q: Never closed?
+A: Right.
+
+
+Later :: card`;
+    const cards = parseFlashcards(md);
+    expect(cards.map((card) => card.front)).toEqual(["Closed block?", "Earlier", "Never closed?", "Later"]);
   });
 
   it("accepts whitespace and case variants of the %%card%% fence", () => {

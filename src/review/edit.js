@@ -96,7 +96,8 @@ function collectCommentCardBlocks(content) {
     const blockStart = i;
     let j = i + 1;
     while (j < lines.length && !isCardFence(lines[j])) j++;
-    if (j >= lines.length) break;
+    // Same rule as parseFlashcards: an unclosed fence is skipped, not the end of the cards.
+    if (j >= lines.length) { i++; continue; }
     const parsed = parseCommentCardBlock(lines.slice(blockStart + 1, j).join("\n"));
     if (parsed) cards.push({ front: parsed.front, back: parsed.back, start: blockStart, end: j + 1 });
     i = j + 1;

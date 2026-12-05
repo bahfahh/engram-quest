@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { saveTagSourceCard, saveInlineCard, replaceCardInBlock, applyFormatToCardBack, refreshTagSourceCard, findCurrentSourceCard, removeCardFromContent } from "../src/review/edit.js";
+import { parseFlashcards } from "../src/review/helpers.js";
 
 // ── replaceCardInBlock (pure, no I/O) ────────────────────────────────────────
 describe("replaceCardInBlock", () => {
@@ -489,5 +490,37 @@ describe("removeCardFromContent", () => {
     const r = removeCardFromContent(content, { front: "Missing?", back: "No." }, "No.");
     expect(r.modified).toBe(false);
     expect(r.content).toBe(content);
+  });
+});
+
+// ── loader ↔ editor parity around an unclosed %%card%% fence ─────────────────
+describe("a note with an unclosed %%card%% fence", () => {
+  const note = [
+    "# Notes",
+    "",
+    "%%card%%",
+    "Q: Why was this fence never closed?",
+    "A: It was late.",
+    "",
+    "",
+    "What port does HTTPS use? :: 443",
+    "",
+    "Q: Plain question?",
+    "A: Plain answer.",
+    "",
+  ].join("\n");
+
+  it("lets the editor find every card the loader reads", () => {
+    const cards = parseFlashcards(note);
+    expect(cards.length).toBeGreaterThanOrEqual(3);
+    for (const card of cards) expect(findCurrentSourceCard(note, card), card.front).not.toBeNull();
+  });
+
+  it("deletes a card after the fence without touching its neighbours", () => {
+    const r = removeCardFromContent(note, { front: "Plain question?", back: "Plain answer." }, "Plain answer.");
+    expect(r.modified).toBe(true);
+    expect(r.content).not.toContain("Plain question?");
+    expect(r.content).toContain("What port does HTTPS use? :: 443");
+    expect(r.content).toContain("Q: Why was this fence never closed?");
   });
 });
