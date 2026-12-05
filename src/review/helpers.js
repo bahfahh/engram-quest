@@ -67,7 +67,8 @@ function parseFencedQA(text) {
     // Collect question lines until A:
     const frontLines = [qaMatch[1]];
     i++;
-    while (i < lines.length && !/^\s*A:\s*/i.test(lines[i])) {
+    // A new Q: ends the search: a Q: that never got an A: is dropped, not glued onto the next question.
+    while (i < lines.length && !/^\s*A:\s*/i.test(lines[i]) && !/^\s*Q:\s*/i.test(lines[i])) {
       frontLines.push(lines[i]);
       i++;
     }
@@ -163,7 +164,9 @@ function parseFlashcards(markdown) {
         j++;
       }
       if (j >= lines.length) {
-        break;
+        // Never closed. Obsidian shows a lone `%%card%%` as a comment that closes itself, so the line is
+        // skipped and what follows is read as ordinary text: stopping here hid every card after it.
+        continue;
       }
       const card = parseCommentCardBlock(blockLines.join("\n"));
       if (card) cards.push(card);
@@ -220,6 +223,7 @@ function parseFlashcards(markdown) {
       let qBlankRun = 0;
       while (aLineIdx < lines.length) {
         if (/^\s*A:\s*/i.test(lines[aLineIdx])) break;
+        if (/^\s*Q:\s*/i.test(lines[aLineIdx])) break; // a lone Q: is dropped, not glued onto the next question
         if (lines[aLineIdx].trim() === "") {
           qBlankRun++;
           if (qBlankRun >= 2) break; // two blank lines = card boundary
@@ -264,6 +268,7 @@ function parseFlashcards(markdown) {
           }
           if (/^\s*Q:\s*/i.test(lines[j])) break;
           if (/^---\s*$/.test(lines[j])) break; // fenced block boundary
+          if (cardFencePattern.test(lines[j])) break; // a %%card%% block starts here
           if (/\{\{c\d+::/.test(lines[j])) break; // cloze card on next line — stop here
           if (lines[j].trim() === "") {
             blankRun++;
@@ -354,13 +359,22 @@ async function loadSrData(adapter, notePath) {
   const hit = scanCache.get("sr", key, stamp);
   if (hit !== undefined) return hit;
   const gen = srWriteGen.get(key) || 0;
-  const data = await readSrData(adapter, notePath);
+  let data;
+  try {
+    data = await readSrData(adapter, notePath);
+  } catch (err) {
+    // The file is there but not usable right now: its cards show as having no schedule, and that is
+    // not remembered, so the next scan reads the file again instead of keeping the empty answer.
+    console.warn("review-deck: could not read the schedule file", err);
+    return {};
+  }
   if ((srWriteGen.get(key) || 0) === gen) scanCache.put("sr", key, stamp, data);
   return data;
 }
 
 /** Queues `mutate(data)` on a note's schedule file and writes what it returns; returning null or
- *  undefined leaves the file as it is. Resolves once written; rejects if the read or write failed. */
+ *  undefined leaves the file as it is. Resolves once written; rejects if the read or write failed.
+ *  A schedule file that exists but cannot be read or understood is never replaced (see readSrData). */
 function updateSrData(adapter, notePath, mutate) {
   const key = srPathOf(notePath);
   srWriteGen.set(key, (srWriteGen.get(key) || 0) + 1);
@@ -389,22 +403,54 @@ function srWritesSettled() {
   return Promise.all([...srQueue.values()]).then(() => {});
 }
 
+// Whether a file whose read just failed is there at all. A "no such file" error says it is not (the usual
+// case for a note never reviewed, so it costs no second call); any other failure is checked with exists().
+// When that cannot be found out, the file counts as there: it is then left alone rather than replaced.
+const missingFileError = /ENOENT|no such file|does not exist|not found/i;
+async function fileIsThere(adapter, path, failure) {
+  if (failure && (failure.code === "ENOENT" || missingFileError.test(String(failure.message || failure)))) return false;
+  if (typeof adapter.exists !== "function") return false;
+  try { return !!(await adapter.exists(path)); } catch { return true; }
+}
+
+// The schedules are a table keyed by card front. It has no prototype, so a card whose front is the name of
+// something every object has ("constructor", "__proto__") is looked up and written like any other front.
+function parseSrFile(raw, path) {
+  if (!String(raw).trim()) return Object.create(null); // a file cut to nothing holds no schedule to lose
+  let data;
+  try { data = JSON.parse(raw); } catch (err) { throw new Error(`schedule file is not valid JSON: ${path}`, { cause: err }); }
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(`schedule file is not a table of cards: ${path}`);
+  return Object.assign(Object.create(null), data);
+}
+
+/** The schedule table of a note: {} when it has none yet. Throws when a schedule file exists but cannot be read
+ *  or understood (locked or mid-sync, an I/O error, cut-off or damaged text): reading that as "empty" let the
+ *  next rating write a file holding one card over everything the learner had in it. */
 async function readSrData(adapter, notePath) {
   // read+catch instead of exists+read: halves the adapter round-trips, which matters on
   // mobile where every FS call is a native-bridge hop and this runs once per deck note.
   const newPath = `engram-review/sr/${srFileName(notePath)}.json`;
   let raw = null;
-  try { raw = await adapter.read(newPath); } catch {}
+  let failure = null;
+  try { raw = await adapter.read(newPath); } catch (err) { failure = err; }
   if (raw != null) {
-    // New-path file exists: a parse failure means corrupt data, NOT "missing" — return {}
-    // rather than falling through to the legacy file, which could belong to a same-named
-    // note in another folder.
-    try { return JSON.parse(raw); } catch { return {}; }
+    // New-path file exists: damaged text is an error, NOT "missing" — it must not fall through to
+    // the legacy file, which could belong to a same-named note in another folder.
+    return parseSrFile(raw, newPath);
   }
+  if (await fileIsThere(adapter, newPath, failure)) throw new Error(`schedule file could not be read: ${newPath}`, { cause: failure });
   // Legacy fallback: old files were named by noteName only (before path-based fix)
   const legacyPath = `engram-review/sr/${notePath.split("/").pop().replace(/\.md$/i, "")}.json`;
-  try { return JSON.parse(await adapter.read(legacyPath)); } catch {}
-  return {};
+  let legacyRaw = null;
+  let legacyFailure = null;
+  try { legacyRaw = await adapter.read(legacyPath); } catch (err) { legacyFailure = err; }
+  if (legacyRaw != null) {
+    // A legacy file that is only damaged is left where it is and the note starts a new schedule; one that
+    // cannot be read right now must not be skipped, or the new file would hide it for good.
+    try { return parseSrFile(legacyRaw, legacyPath); } catch { return Object.create(null); }
+  }
+  if (await fileIsThere(adapter, legacyPath, legacyFailure)) throw new Error(`schedule file could not be read: ${legacyPath}`, { cause: legacyFailure });
+  return Object.create(null);
 }
 
 // Hints for the cards in one file. A note's hints are named like its sr/ file (full path), so two
@@ -528,9 +574,31 @@ function buildSrRecord(prev, result, rating, date = getLocalDateStr()) {
 
 function mergeSrIntoCards(cards, srData) {
   cards.forEach((card) => {
-    const sr = srData[card.front];
+    // Only the card's own entry counts: a front like "constructor" must not find what every object inherits.
+    const sr = Object.prototype.hasOwnProperty.call(srData, card.front) ? srData[card.front] : null;
     if (sr) card.srMeta = sr;
   });
+}
+
+/** The note whose schedule file holds this card's schedule: the card's own note, or for a card listed
+ *  under `cards:` in a review-deck block (it has no note of its own) the note the block is in. */
+function scheduleNoteOf(card) {
+  return card.notePath || card.scheduleNote || null;
+}
+
+/** Gives the cards of a review-deck code block their schedules, as the Hub does for deck cards. Cards with no
+ *  note of their own are marked with the note the block is in (`hostPath`), which is also where their
+ *  ratings are written. A schedule that cannot be read leaves its cards new. */
+async function attachBlockSchedules(adapter, cards, hostPath) {
+  const byNote = new Map();
+  for (const card of cards) {
+    if (!card.notePath && hostPath) card.scheduleNote = hostPath;
+    const note = scheduleNoteOf(card);
+    if (!note) continue;
+    if (!byNote.has(note)) byNote.set(note, []);
+    byNote.get(note).push(card);
+  }
+  for (const [note, group] of byNote) mergeSrIntoCards(group, await loadSrData(adapter, note));
 }
 
 function parseReviewDeckBlock(markdown) {
@@ -681,5 +749,7 @@ module.exports = {
   srWritesSettled,
   forgetHints,
   mergeSrIntoCards,
+  scheduleNoteOf,
+  attachBlockSchedules,
   mapLimit
 };

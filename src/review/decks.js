@@ -45,7 +45,7 @@ async function migrateSrCommentsToJson(app) {
   for (const file of files) {
     let content = await app.vault.read(file);
     const lines = content.split("\n");
-    const srData = {};
+    const srData = Object.create(null); // a front such as "__proto__" is an ordinary key here
     const newLines = [];
     let modified = false;
 
@@ -68,8 +68,16 @@ async function migrateSrCommentsToJson(app) {
     }
 
     if (modified) {
+      // The schedule is written first. If it cannot be (its file is there but unreadable), the note keeps
+      // its comments (nothing is lost) and is skipped. It is not retried at every start: that would read
+      // the whole vault each time for a file that stays damaged.
+      try {
+        await updateSrData(app.vault.adapter, file.path, () => srData);
+      } catch (e) {
+        console.warn("engram-review: could not move the schedule of", file.path, e);
+        continue;
+      }
       await app.vault.modify(file, newLines.join("\n"));
-      await updateSrData(app.vault.adapter, file.path, () => srData);
     }
   }
 

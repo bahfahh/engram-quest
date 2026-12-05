@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { saveTagSourceCard, saveInlineCard, replaceCardInBlock, applyFormatToCardBack, refreshTagSourceCard, findCurrentSourceCard, removeCardFromContent } from "../src/review/edit.js";
+import { parseFlashcards } from "../src/review/helpers.js";
 
 // ── replaceCardInBlock (pure, no I/O) ────────────────────────────────────────
 describe("replaceCardInBlock", () => {
@@ -489,5 +490,110 @@ describe("removeCardFromContent", () => {
     const r = removeCardFromContent(content, { front: "Missing?", back: "No." }, "No.");
     expect(r.modified).toBe(false);
     expect(r.content).toBe(content);
+  });
+});
+
+// ── loader ↔ editor parity around an unclosed %%card%% fence ─────────────────
+describe("a note with an unclosed %%card%% fence", () => {
+  const note = [
+    "# Notes",
+    "",
+    "%%card%%",
+    "Q: Why was this fence never closed?",
+    "A: It was late.",
+    "",
+    "",
+    "What port does HTTPS use? :: 443",
+    "",
+    "Q: Plain question?",
+    "A: Plain answer.",
+    "",
+  ].join("\n");
+
+  it("lets the editor find every card the loader reads", () => {
+    const cards = parseFlashcards(note);
+    expect(cards.length).toBeGreaterThanOrEqual(3);
+    for (const card of cards) expect(findCurrentSourceCard(note, card), card.front).not.toBeNull();
+  });
+
+  it("deletes a card after the fence without touching its neighbours", () => {
+    const r = removeCardFromContent(note, { front: "Plain question?", back: "Plain answer." }, "Plain answer.");
+    expect(r.modified).toBe(true);
+    expect(r.content).not.toContain("Plain question?");
+    expect(r.content).toContain("What port does HTTPS use? :: 443");
+    expect(r.content).toContain("Q: Why was this fence never closed?");
+  });
+});
+
+// ── loader ↔ editor parity: where a plain Q:/A: card stops ───────────────────
+// Saves an edit through the real editor against an in-memory note and returns the note afterwards.
+async function editNote(content, card, newData) {
+  let written = content;
+  const app = {
+    vault: {
+      getAbstractFileByPath: (p) => ({ path: p }),
+      read: async () => written,
+      modify: async (_file, text) => { written = text; },
+      adapter: { exists: async () => false, read: async () => { throw new Error("ENOENT"); }, write: async () => {}, mkdir: async () => {} },
+    },
+  };
+  await saveTagSourceCard(app, { ...card, notePath: "Notes/n.md" }, newData);
+  return written;
+}
+
+describe("a Q:/A: card next to a %%card%% block or a lone Q:", () => {
+  const note = [
+    "Q: First?",
+    "A: One",
+    "%%card%%",
+    "Q: Second?",
+    "A: Two",
+    "%%card%%",
+    "",
+    "Q: Lonely question",
+    "Q: Real question?",
+    "A: Real answer",
+    "",
+  ].join("\n");
+
+  it("lets the editor find every card the loader reads", () => {
+    const cards = parseFlashcards(note);
+    expect(cards.map((card) => card.front)).toEqual(["First?", "Second?", "Real question?"]);
+    for (const card of cards) expect(findCurrentSourceCard(note, card), card.front).not.toBeNull();
+  });
+
+  it("editing the card before a %%card%% block leaves the block's fences in place", async () => {
+    const first = parseFlashcards(note)[0];
+    const r = await editNote(note, first, { front: "First?", back: "One, edited" });
+    expect(r).toContain("Q: First?\nA: One, edited\n%%card%%\nQ: Second?\nA: Two\n%%card%%");
+  });
+});
+
+describe("editing a card in a %%card%% block that has text above its Q:", () => {
+  const note = ["%%card%%", "Source: chapter 3", "", "Q: What is X?", "A: It is X.", "%%card%%", ""].join("\n");
+  const card = () => parseFlashcards(note)[0];
+
+  it("keeps the text above the question when the answer is edited", async () => {
+    const r = await editNote(note, card(), { front: "What is X?", back: "It is X, really." });
+    expect(r).toBe(["%%card%%", "Source: chapter 3", "", "Q: What is X?", "A: It is X, really.", "%%card%%", ""].join("\n"));
+  });
+
+  it("keeps it when the question is edited too", async () => {
+    const r = await editNote(note, card(), { front: "What is Y?", back: "It is Y." });
+    expect(r).toContain("Source: chapter 3");
+    expect(r).toContain("Q: What is Y?");
+  });
+
+  it("keeps it when a highlight is added to the answer", async () => {
+    const app = {
+      vault: {
+        getAbstractFileByPath: (p) => ({ path: p }),
+        read: async () => note,
+        modify: async (_file, text) => { app.written = text; },
+      },
+    };
+    expect(await applyFormatToCardBack(app, { ...card(), notePath: "Notes/n.md" }, "It is X.", "It is ==X==.")).toBe(true);
+    expect(app.written).toContain("Source: chapter 3");
+    expect(app.written).toContain("A: It is ==X==.");
   });
 });
