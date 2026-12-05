@@ -180,12 +180,13 @@ describe("moving old <!--SR:--> comments into schedule files", () => {
     expect(JSON.parse(adapter.files["engram-review/config.json"]).srMigrated).toBe(true);
   });
 
-  it("keeps the comment in the note and tries again later when the schedule file exists but cannot be read", async () => {
+  it("keeps the comment in the note and leaves the file alone when the schedule file exists but cannot be read", async () => {
     const original = JSON.stringify({ "Old card": record });
     const { app, notes, adapter } = vaultWith({ [SR_PATH]: original }, { failRead: [SR_PATH] });
     await migrateSrCommentsToJson(app);
     expect(notes[NOTE]).toBe(NOTE_TEXT);
     expect(adapter.files[SR_PATH]).toBe(original);
-    expect("engram-review/config.json" in adapter.files).toBe(false);
+    // Not retried at every start: that would read the whole vault each time for a file that stays damaged.
+    expect(JSON.parse(adapter.files["engram-review/config.json"]).srMigrated).toBe(true);
   });
 });

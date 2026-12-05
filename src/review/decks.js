@@ -42,7 +42,6 @@ async function migrateSrCommentsToJson(app) {
   } catch {}
 
   const files = notesOnly(app.vault.getMarkdownFiles());
-  let failed = false;
   for (const file of files) {
     let content = await app.vault.read(file);
     const lines = content.split("\n");
@@ -70,18 +69,17 @@ async function migrateSrCommentsToJson(app) {
 
     if (modified) {
       // The schedule is written first. If it cannot be (its file is there but unreadable), the note keeps
-      // its comments and the migration tries this note again at the next start.
+      // its comments (nothing is lost) and is skipped. It is not retried at every start: that would read
+      // the whole vault each time for a file that stays damaged.
       try {
         await updateSrData(app.vault.adapter, file.path, () => srData);
       } catch (e) {
         console.warn("engram-review: could not move the schedule of", file.path, e);
-        failed = true;
         continue;
       }
       await app.vault.modify(file, newLines.join("\n"));
     }
   }
-  if (failed) return;
 
   // Mark migration complete
   try {
