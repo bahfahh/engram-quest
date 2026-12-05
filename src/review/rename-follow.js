@@ -67,15 +67,15 @@ async function listJson(adapter, dir) {
   return (await adapter.list(dir)).files.filter((p) => p.endsWith(".json"));
 }
 
-/** Two paths that differ only in letter case or Unicode form are one file on Windows and macOS. */
-const sameFile = (a, b) => nameKey(a) === nameKey(b);
+/** Case twins: two paths that differ only in letter case or Unicode form, so they are one file on Windows and macOS. */
+const isCaseTwin = (a, b) => nameKey(a) === nameKey(b);
 
 const MOVING = ".moving";
 // Folders whose files can be renamed through a temporary name (every caller of replaceFile).
 const MOVING_DIRS = ["engram-review/sr", "engram-quest/state", HINTS_DIR, AI_CARDS_DIR, SYNAPSE_DIR];
 
 /**
- * Put `data` at `to` and drop `from`. When both names are one file on this disk (`sameFile`),
+ * Put `data` at `to` and drop `from`. When both names are one file on this disk (`isCaseTwin`),
  * writing the new name and then removing the old one would delete it: the file is renamed through
  * `<to>.moving` instead, which also gives it the new spelling. A failed second rename is undone; if the
  * app closes in between or the undo fails too, recoverMovingFiles puts the file back at the next start.
@@ -87,7 +87,7 @@ async function replaceFile(adapter, from, to, data) {
 
 async function writeMoved(adapter, from, to, data) {
   if (from === to) return adapter.write(to, data);
-  if (!sameFile(from, to)) {
+  if (!isCaseTwin(from, to)) {
     await adapter.write(to, data);
     await adapter.remove(from);
     return;
@@ -130,7 +130,7 @@ async function recoverMovingFiles(adapter) {
 async function followCardSpelling(adapter, card) {
   for (const dir of ["engram-review/sr", SYNAPSE_DIR]) {
     const target = `${dir}/${srFileName(card)}.json`;
-    const old = (await listJson(adapter, dir)).find((p) => p !== target && sameFile(p, target));
+    const old = (await listJson(adapter, dir)).find((p) => p !== target && isCaseTwin(p, target));
     if (old) await moveFile(adapter, old, target);
   }
 }
@@ -152,7 +152,7 @@ async function followNoteRenames(adapter, moves) {
   for (const [from, to] of moves) {
     const ownOld = `${SYNAPSE_DIR}/${srFileName(from)}.json`;
     const ownNew = `${SYNAPSE_DIR}/${srFileName(to)}.json`;
-    if (ownOld !== ownNew && (await adapter.exists(ownOld)) && (sameFile(ownOld, ownNew) || !(await adapter.exists(ownNew)))) {
+    if (ownOld !== ownNew && (await adapter.exists(ownOld)) && (isCaseTwin(ownOld, ownNew) || !(await adapter.exists(ownNew)))) {
       await rewrite(adapter, ownOld, moves, ownNew);
     }
   }

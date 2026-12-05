@@ -23,8 +23,8 @@ function memoryAdapter(files) {
 }
 
 const json = (v) => JSON.stringify(v);
-const OLD = "Study/Old Name.md";
-const NEW = "Archive/New Name.md";
+const OLD = "Study/Pelagic Ledger.md";
+const NEW = "Archive/Pelagic Ledger 2.md";
 const one = (from, to) => new Map([[from, to]]);
 
 describe("followNoteRenames", () => {
@@ -40,7 +40,7 @@ describe("followNoteRenames", () => {
 
   it("moves the note's anchors file and rewrites paths that cite the note everywhere", async () => {
     const a = memoryAdapter({
-      "engram-review/synapse/Study__Old Name.json": json({ _meta: { sourceNotePath: OLD }, cards: {} }),
+      "engram-review/synapse/Study__Pelagic Ledger.json": json({ _meta: { sourceNotePath: OLD }, cards: {} }),
       "engram-review/synapse/Other.json": json({ cards: { q: { anchors: [{ notePath: OLD }, { notePath: "Keep.md" }] } } }),
       "engram-quest/explainer/meta/p1.json": json({ sourceCard: { note: OLD, front: "Q" } }),
       "engram-quest/explainer/queue.json": json({ entries: [{ source: OLD }, { source: "Keep.md" }] }),
@@ -51,8 +51,8 @@ describe("followNoteRenames", () => {
 
     await followNoteRenames(a, one(OLD, NEW));
 
-    expect(a.store["engram-review/synapse/Study__Old Name.json"]).toBeUndefined();
-    expect(JSON.parse(a.store["engram-review/synapse/Archive__New Name.json"])._meta.sourceNotePath).toBe(NEW);
+    expect(a.store["engram-review/synapse/Study__Pelagic Ledger.json"]).toBeUndefined();
+    expect(JSON.parse(a.store["engram-review/synapse/Archive__Pelagic Ledger 2.json"])._meta.sourceNotePath).toBe(NEW);
     expect(JSON.parse(a.store["engram-review/synapse/Other.json"]).cards.q.anchors.map((x) => x.notePath)).toEqual([NEW, "Keep.md"]);
     expect(JSON.parse(a.store["engram-quest/explainer/meta/p1.json"]).sourceCard).toEqual({ note: NEW, front: "Q" });
     expect(JSON.parse(a.store["engram-quest/explainer/queue.json"]).entries.map((x) => x.source)).toEqual([NEW, "Keep.md"]);
@@ -86,11 +86,11 @@ describe("followNoteRenames", () => {
 
   it("never overwrites an anchors file that already exists under the new name", async () => {
     const a = memoryAdapter({
-      "engram-review/synapse/Study__Old Name.json": json({ _meta: { sourceNotePath: OLD } }),
-      "engram-review/synapse/Archive__New Name.json": json({ _meta: { sourceNotePath: NEW }, mine: true }),
+      "engram-review/synapse/Study__Pelagic Ledger.json": json({ _meta: { sourceNotePath: OLD } }),
+      "engram-review/synapse/Archive__Pelagic Ledger 2.json": json({ _meta: { sourceNotePath: NEW }, mine: true }),
     });
     await followNoteRenames(a, one(OLD, NEW));
-    expect(JSON.parse(a.store["engram-review/synapse/Archive__New Name.json"]).mine).toBe(true);
+    expect(JSON.parse(a.store["engram-review/synapse/Archive__Pelagic Ledger 2.json"]).mine).toBe(true);
   });
 
   it("does nothing when no data exists", async () => {

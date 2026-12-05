@@ -94,7 +94,7 @@ function parseFencedQA(text) {
   return cards;
 }
 
-// Parse %%card%% blocks for long pasted answers. Inside the block, only the
+// Parse %%card%% blocks for long pasted answers. The two markers are bookends: inside them, only the
 // closing %%card%% marker ends the answer; markdown separators like --- are content.
 function parseCommentCardBlock(text) {
   const lines = text.split("\n");

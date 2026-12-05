@@ -4,13 +4,13 @@ import { parseFlashcards } from "../src/review/helpers.js";
 describe("parseFlashcards — fenced mode (--- blocks)", () => {
   it("parses a simple fenced Q/A card", () => {
     const md = `---
-Q: What is a derivative?
-A: The instantaneous rate of change.
+Q: What does the Merrow curve track?
+A: How fast a fact fades between two reviews.
 ---`;
     const cards = parseFlashcards(md);
     expect(cards).toHaveLength(1);
-    expect(cards[0].front).toBe("What is a derivative?");
-    expect(cards[0].back).toBe("The instantaneous rate of change.");
+    expect(cards[0].front).toBe("What does the Merrow curve track?");
+    expect(cards[0].back).toBe("How fast a fact fades between two reviews.");
   });
 
   it("preserves blank lines inside fenced answer", () => {
