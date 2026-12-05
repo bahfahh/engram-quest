@@ -156,6 +156,7 @@ function collectQaCards(lines) {
     let qBlankRun = 0;
     while (aIndex < lines.length) {
       if (/^\s*A:\s*/i.test(lines[aIndex])) break;
+      if (/^\s*Q:\s*/i.test(lines[aIndex])) break; // same as the loader: a lone Q: is dropped
       if (lines[aIndex].trim() === "") {
         qBlankRun++;
         if (!inFencedBlock && qBlankRun >= 2) break;
@@ -203,6 +204,7 @@ function collectQaCards(lines) {
       if (/^\s*Q:\s*/i.test(lines[end])) break;
       // --- always terminates: outside a fence it's a new boundary, inside a fence it's the closing marker.
       if (/^---\s*$/.test(lines[end])) break;
+      if (isCardFence(lines[end])) break; // a %%card%% block starts here
       if (/\{\{c\d+::/.test(lines[end])) break;
       if (lines[end].trim() === "") {
         blankRun++;

@@ -67,7 +67,8 @@ function parseFencedQA(text) {
     // Collect question lines until A:
     const frontLines = [qaMatch[1]];
     i++;
-    while (i < lines.length && !/^\s*A:\s*/i.test(lines[i])) {
+    // A new Q: ends the search: a Q: that never got an A: is dropped, not glued onto the next question.
+    while (i < lines.length && !/^\s*A:\s*/i.test(lines[i]) && !/^\s*Q:\s*/i.test(lines[i])) {
       frontLines.push(lines[i]);
       i++;
     }
@@ -222,6 +223,7 @@ function parseFlashcards(markdown) {
       let qBlankRun = 0;
       while (aLineIdx < lines.length) {
         if (/^\s*A:\s*/i.test(lines[aLineIdx])) break;
+        if (/^\s*Q:\s*/i.test(lines[aLineIdx])) break; // a lone Q: is dropped, not glued onto the next question
         if (lines[aLineIdx].trim() === "") {
           qBlankRun++;
           if (qBlankRun >= 2) break; // two blank lines = card boundary
@@ -266,6 +268,7 @@ function parseFlashcards(markdown) {
           }
           if (/^\s*Q:\s*/i.test(lines[j])) break;
           if (/^---\s*$/.test(lines[j])) break; // fenced block boundary
+          if (cardFencePattern.test(lines[j])) break; // a %%card%% block starts here
           if (/\{\{c\d+::/.test(lines[j])) break; // cloze card on next line — stop here
           if (lines[j].trim() === "") {
             blankRun++;

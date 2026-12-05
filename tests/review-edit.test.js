@@ -524,3 +524,47 @@ describe("a note with an unclosed %%card%% fence", () => {
     expect(r.content).toContain("Q: Why was this fence never closed?");
   });
 });
+
+// ── loader ↔ editor parity: where a plain Q:/A: card stops ───────────────────
+// Saves an edit through the real editor against an in-memory note and returns the note afterwards.
+async function editNote(content, card, newData) {
+  let written = content;
+  const app = {
+    vault: {
+      getAbstractFileByPath: (p) => ({ path: p }),
+      read: async () => written,
+      modify: async (_file, text) => { written = text; },
+      adapter: { exists: async () => false, read: async () => { throw new Error("ENOENT"); }, write: async () => {}, mkdir: async () => {} },
+    },
+  };
+  await saveTagSourceCard(app, { ...card, notePath: "Notes/n.md" }, newData);
+  return written;
+}
+
+describe("a Q:/A: card next to a %%card%% block or a lone Q:", () => {
+  const note = [
+    "Q: First?",
+    "A: One",
+    "%%card%%",
+    "Q: Second?",
+    "A: Two",
+    "%%card%%",
+    "",
+    "Q: Lonely question",
+    "Q: Real question?",
+    "A: Real answer",
+    "",
+  ].join("\n");
+
+  it("lets the editor find every card the loader reads", () => {
+    const cards = parseFlashcards(note);
+    expect(cards.map((card) => card.front)).toEqual(["First?", "Second?", "Real question?"]);
+    for (const card of cards) expect(findCurrentSourceCard(note, card), card.front).not.toBeNull();
+  });
+
+  it("editing the card before a %%card%% block leaves the block's fences in place", async () => {
+    const first = parseFlashcards(note)[0];
+    const r = await editNote(note, first, { front: "First?", back: "One, edited" });
+    expect(r).toContain("Q: First?\nA: One, edited\n%%card%%\nQ: Second?\nA: Two\n%%card%%");
+  });
+});

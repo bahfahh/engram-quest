@@ -208,3 +208,41 @@ A: Yes
     expect(cards[0].front).toBe("Mixed close?");
   });
 });
+
+describe("parseFlashcards - where a plain Q:/A: card stops", () => {
+  it("a %%card%% block right after a Q:/A: card is not part of its answer", () => {
+    const md = `Q: First?
+A: One
+%%card%%
+Q: Second?
+A: Two
+%%card%%`;
+    const cards = parseFlashcards(md);
+    expect(cards.map((card) => [card.front, card.back])).toEqual([["First?", "One"], ["Second?", "Two"]]);
+  });
+
+  it("a Q: with no A: is not joined to the question of the next card", () => {
+    const md = `Q: Lonely question
+Q: Real question?
+A: Real answer`;
+    const cards = parseFlashcards(md);
+    expect(cards.map((card) => [card.front, card.back])).toEqual([["Real question?", "Real answer"]]);
+  });
+
+  it("a Q: with no A: inside a --- block is not joined to the next question either", () => {
+    const md = `---
+Q: Lonely question
+Q: Real question?
+A: Real answer
+---`;
+    const cards = parseFlashcards(md);
+    expect(cards.map((card) => [card.front, card.back])).toEqual([["Real question?", "Real answer"]]);
+  });
+
+  it("a multi-line question still reads as one question", () => {
+    const md = `Q: A question that
+goes on for a second line?
+A: Answer`;
+    expect(parseFlashcards(md)[0].front).toBe("A question that\ngoes on for a second line?");
+  });
+});
