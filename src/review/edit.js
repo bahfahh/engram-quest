@@ -565,6 +565,9 @@ async function deleteDeckCards(app, deck) {
 
   for (const p of paths) {
     const isAiCard = p.startsWith('engram-review/ai-cards/');
+    // Fronts still in the note once the deck's cards are cut out (a cloze card has no single line to cut
+    // out, so it stays): their schedule and hints stay too.
+    let staying = new Set();
 
     if (isAiCard) {
       // Trash the whole AI card file (the vault index may not know it yet: trashVaultPath covers both).
@@ -581,13 +584,24 @@ async function deleteDeckCards(app, deck) {
           if (r.modified) content = r.content;
         }
         await app.vault.modify(file, content);
+        staying = new Set(parseFlashcards(content).map((card) => card.front));
       }
     }
 
-    // Clean SR
+    // Clean SR: the whole file when nothing is left in the note, otherwise only the removed cards' entries
     try {
       const srPath = `engram-review/sr/${srFileName(p)}.json`;
-      if (!(await trashVaultPath(app, srPath))) console.warn("deleteDeckCards: could not trash", srPath);
+      if (!staying.size) {
+        if (!(await trashVaultPath(app, srPath))) console.warn("deleteDeckCards: could not trash", srPath);
+      } else {
+        await updateSrData(app.vault.adapter, p, (srData) => {
+          let changed = false;
+          for (const c of deck.cards) {
+            if (c.notePath === p && !staying.has(c.front) && c.front in srData) { delete srData[c.front]; changed = true; }
+          }
+          return changed ? srData : null;
+        });
+      }
     } catch (e) { console.warn('deleteDeckCards: sr cleanup failed', e); }
 
     // Clean hints: a hints file can also serve another note (a note and its AI cards share one; an old
@@ -597,7 +611,7 @@ async function deleteDeckCards(app, deck) {
       const loaded = await loadHints(app.vault.adapter, p);
       const hints = loaded && loaded.data;
       if (hints && hints.cards && typeof hints.cards === 'object') {
-        for (const c of deck.cards) if (c.notePath === p) delete hints.cards[c.front];
+        for (const c of deck.cards) if (c.notePath === p && !staying.has(c.front)) delete hints.cards[c.front];
         if (Object.keys(hints.cards).length) {
           await app.vault.adapter.write(loaded.path, JSON.stringify(hints, null, 2));
           forgetHints(loaded.path);
