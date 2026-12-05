@@ -31,7 +31,7 @@ Canvas is a **medium, not a diagram type**. Pick whatever form serves the conten
 {
   "nodes": [
     { "id": "n1", "type": "text", "text": "# Title\nBody with **markdown**", "x": 0, "y": 0, "width": 400, "height": 140, "color": "4" },
-    { "id": "n2", "type": "file", "file": "Study/Some Note.md", "x": 0, "y": 300, "width": 400, "height": 400 },
+    { "id": "n2", "type": "file", "file": "Study/Glacier Mass Balance.md", "x": 0, "y": 300, "width": 400, "height": 400 },
     { "id": "g1", "type": "group", "label": "Section", "x": -60, "y": -60, "width": 520, "height": 900 }
   ],
   "edges": [

@@ -153,7 +153,7 @@ available, running in fallback mode (full rebuild every run)."
   ],
   "targets":   [ /* full mode only — full target list */ ],
   "workQueue": [ /* incremental mode only — only these need LLM work */
-    { "id": "t1", "front": "<front>", "notePath": "Study/Bar.md", "stability": 2.3,
+    { "id": "t1", "front": "<front>", "notePath": "Study/Lighthouse Optics.md", "stability": 2.3,
       "reason": "new-target", "skip": ["c3"] },
     { "id": "t7", "front": "<front>", "notePath": "Study/Baz.md", "stability": 4.1,
       "reason": "stale-anchor", "staleAnchors": ["<old anchor front>"] },
@@ -162,10 +162,10 @@ available, running in fallback mode (full rebuild every run)."
     { "id": "t9", "front": "<front>", "notePath": "Study/Qux.md", "stability": 1.2,
       "reason": "empty-retry" },
     { "id": "t11", "front": "<front>", "notePath": "Study/Qux.md", "stability": 5.5,
-      "reason": "new-content", "skip": ["c2", "m12"], "userRejected": ["video|azure-ai/az-l04-eval", "Study/Bar.md|<front>"] }
+      "reason": "new-content", "skip": ["c2", "m12"], "userRejected": ["video|azure-ai/az-l04-eval", "Study/Lighthouse Optics.md|<front>"] }
   ],
   "preservedFronts": [ "<front>", "<front>", ... ],
-  "keepEntries": [ /* full mode only, when present */ { "file": "Study__Bar.json", "front": "<front>" } ],
+  "keepEntries": [ /* full mode only, when present */ { "file": "Study__Lighthouse Optics.json", "front": "<front>" } ],
   "catalog": [
     {"id":"c1","type":"lesson","ref":"cicd/lsn-2","title":"<lesson title>","group":"<course title>"},
     {"id":"c2","type":"video","ref":"azure-ai/az-l04-eval","title":"<video title>","group":"<series title>","new":true},

@@ -182,13 +182,13 @@ earlier file once the new page is in place.
   "id": "<slug>-<timestamp>",
   "kind": "deep-dive",                  // or "insight"; a missing kind means deep-dive
   "title": "HTTPS 到底是什麼",
-  "sourceCard": { "note": "path/to/note.md", "front": "HTTPS 是什麼？" },  // null when there is no card
+  "sourceCard": { "note": "Study/Networking/HTTPS 郵差比喻.md", "front": "HTTPS 是什麼？" },  // null when there is no card
   "deck": "network",                    // the card's flashcard tag deck, else the note's folder, else a short topic
   "diagnosis": "too-hard",              // too-hard | poor-description | no-context; Deep Dive with a card only
   "created": "YYYY-MM-DD",
   "rewriteCount": 0,
   "format": "layered",                  // layered pages only
-  "notes": ["path/to/note.md"]          // layered pages only: every note the page links to
+  "notes": ["Study/Networking/HTTPS 郵差比喻.md"]          // layered pages only: every note the page links to
 }
 ```
 

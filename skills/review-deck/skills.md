@@ -185,18 +185,18 @@ CRITICAL: Follow these steps in order. Do not skip any step.
     **Card-level `source` field (use when a card comes from a different note than the file-level `note`):**
     ```json
     {
-      "note": "Study/Azure.md",
+      "note": "Study/Tidepool Census.md",
       "generated": "YYYY-MM-DD",
       "cards": {
-        "What is VNet?":   { "l1": "...", "l2": "...", "l3": "...", "source": "Study/Azure.md" },
-        "What is subnet?": { "l1": "...", "l2": "...", "l3": "...", "source": ["Study/Azure.md", "Study/Network.md"] }
+        "What does a quadrat count?": { "l1": "...", "l2": "...", "l3": "...", "source": "Study/Tidepool Census.md" },
+        "Why survey at low tide?":    { "l1": "...", "l2": "...", "l3": "...", "source": ["Study/Tidepool Census.md", "Study/Field Methods.md"] }
       }
     }
     ```
     - `source`: card-level related-note metadata for Review Deck and Memory Map discovery. String or array of vault-relative paths.
     - If card is derived from a note, set `source` to that note's path. If card synthesizes multiple notes, prefer an array so the plugin can search the shared topic/folder context.
     - If card is AI-creative (no specific source), omit `source` or set `null` to keep the Memory Map button disabled.
-    - CRITICAL: `"note"` (file-level) MUST be the full vault-relative path of the **primary source note** (e.g. `"Study/Azure Notes.md"`), NOT the ai-cards file path. It is a fallback relation signal, not the ai-cards path.
+    - CRITICAL: `"note"` (file-level) MUST be the full vault-relative path of the **primary source note** (e.g. `"Study/Tidepool Census.md"`), NOT the ai-cards file path. It is a fallback relation signal, not the ai-cards path.
     - CRITICAL for aggregated decks: keep the ai-cards filename, flashcard tag, and primary `note` semantically tied to the topic. The plugin now tries same-folder first, then topic/deck context, then canvas file-node relations.
     WRONG — do NOT use array format:
     ```json
