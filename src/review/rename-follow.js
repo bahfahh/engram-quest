@@ -75,7 +75,8 @@ const MOVING = ".moving";
 const MOVING_DIRS = ["engram-review/sr", "engram-quest/state", HINTS_DIR, AI_CARDS_DIR, SYNAPSE_DIR];
 
 /**
- * Put `data` at `to` and drop `from`. When both names are one file on this disk (`isCaseTwin`),
+ * Put `data` at `to` and drop `from`; throws, changing nothing, when `to` is a different file that already
+ * exists. When both names are one file on this disk (`isCaseTwin`),
  * writing the new name and then removing the old one would delete it: the file is renamed through
  * `<to>.moving` instead, which also gives it the new spelling. A failed second rename is undone; if the
  * app closes in between or the undo fails too, recoverMovingFiles puts the file back at the next start.
@@ -88,6 +89,8 @@ async function replaceFile(adapter, from, to, data) {
 async function writeMoved(adapter, from, to, data) {
   if (from === to) return adapter.write(to, data);
   if (!isCaseTwin(from, to)) {
+    // Another note's data (or a deleted note's) already has this name: leave both files as they are.
+    if (await adapter.exists(to)) throw new Error(`${to} already exists, so ${from} stays where it is`);
     await adapter.write(to, data);
     await adapter.remove(from);
     return;
