@@ -43,6 +43,10 @@ Producer contract (the studio is shared): write only in your own project folder;
 
 ## 3. Timing (for planning)
 
-- Stage 1 per lesson: about an hour for one producer.
-- Stage 2 per lesson: a few hours including fix rounds.
-- Cloud render: about 1–1.5 hours per lesson with all parts in parallel in one session (experiment 21: eight lessons, ~17–19 parts each; several lessons can render at once, each in its own session).
+Measured on delivered runs; `SKILL.md` "How much to make now" is built on them, and a series' own `effort` record (`13-time-budget.md`) is better evidence once it exists. The runs predate the listener review, which adds about a minute a round.
+
+- Host: series plan, shared components and producer briefs, about 35 minutes before the first lesson starts.
+- Stage 1 per lesson: about an hour for one producer; the host's review of it about 15 minutes.
+- Stage 2 per lesson: about two hours for one producer including a fix round; a dense 3D stage and the silent review's fixes add to it.
+- Cloud render, join and delivery: about 1–1.5 hours per lesson with all parts in parallel in one session (experiment 21: eight lessons, ~17–19 parts each; several lessons can render at once, each in its own session). Three.js segments are the slowest (`09-pitfalls.md`). Rendering a five-minute single concept locally, three parts at a time, took about 1.5 hours.
+- Altogether: three lessons made side by side took about 5 hours (first measured run); one lesson alone about 4 to 6.
