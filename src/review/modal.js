@@ -1,7 +1,7 @@
 "use strict";
 
 const obsidian = require("obsidian");
-const { updateSrData, buildSrRecord } = require("./helpers");
+const { updateSrData, buildSrRecord, scheduleNoteOf } = require("./helpers");
 const { normalizeMarkdown } = require("../ui/markdown");
 
 function openReviewCardModal(app, card, onDone, settings, deps) {
@@ -75,9 +75,10 @@ function openReviewCardModal(app, card, onDone, settings, deps) {
         button.addEventListener("click", async () => {
           let result = deps.computeFsrs(rating.q, srMeta, settings);
 
-          if (card.notePath) {
+          const scheduleNote = scheduleNoteOf(card);
+          if (scheduleNote) {
             try {
-              await updateSrData(app.vault.adapter, card.notePath, (srData) => {
+              await updateSrData(app.vault.adapter, scheduleNote, (srData) => {
                 srData[card.front] = buildSrRecord(srData[card.front], result, rating.q);
                 return srData;
               });

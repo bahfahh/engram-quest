@@ -580,6 +580,27 @@ function mergeSrIntoCards(cards, srData) {
   });
 }
 
+/** The note whose schedule file holds this card's schedule: the card's own note, or for a card listed
+ *  under `cards:` in a review-deck block (it has no note of its own) the note the block is in. */
+function scheduleNoteOf(card) {
+  return card.notePath || card.scheduleNote || null;
+}
+
+/** Gives the cards of a review-deck code block their schedules, as the Hub does for deck cards. Cards with no
+ *  note of their own are marked with the note the block is in (`hostPath`), which is also where their
+ *  ratings are written. A schedule that cannot be read leaves its cards new. */
+async function attachBlockSchedules(adapter, cards, hostPath) {
+  const byNote = new Map();
+  for (const card of cards) {
+    if (!card.notePath && hostPath) card.scheduleNote = hostPath;
+    const note = scheduleNoteOf(card);
+    if (!note) continue;
+    if (!byNote.has(note)) byNote.set(note, []);
+    byNote.get(note).push(card);
+  }
+  for (const [note, group] of byNote) mergeSrIntoCards(group, await loadSrData(adapter, note));
+}
+
 function parseReviewDeckBlock(markdown) {
   let config = { tag: null, source: null, cards: null, style: "ocean", title: "", columns: 4 };
   let lines = markdown.split("\n");
@@ -728,5 +749,7 @@ module.exports = {
   srWritesSettled,
   forgetHints,
   mergeSrIntoCards,
+  scheduleNoteOf,
+  attachBlockSchedules,
   mapLimit
 };
