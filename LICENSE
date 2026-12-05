@@ -1,8 +1,8 @@
 # Engram Quest Plugin License
 
-Version 1.1, November 2026
+Version 1.2, December 2026
 
-This license ("License") governs the use, copying, modification, and distribution of the Engram Quest Obsidian plugin and its associated source code ("the Software").
+This license ("License") governs the use, copying, modification, and distribution of the Engram Quest Obsidian plugin and everything published with it in this repository: source code, compiled builds, bundled AI skills and prompts, documentation, images, and other assets (together, "the Software").
 
 ## 1. Permission and Usage
 
@@ -13,10 +13,13 @@ Subject to the terms of this License, you are granted a worldwide, non-exclusive
 
 ## 2. Non-Compete Restriction (CRITICAL)
 
-You may **NOT** use the Software, its source code, or any derivative works to create, develop, or distribute a competing Obsidian plugin. A "competing plugin" is defined as any Obsidian plugin that provides substantially similar core functionality, including but not limited to:
+You may **NOT** use the Software, its source code, or any derivative works to create, develop, or distribute a competing product. A "competing product" is defined as any plugin, application, extension, or service, for Obsidian or any other note-taking or learning tool, that provides substantially similar core functionality, including but not limited to:
 - Interactive memory maps or quest-based visualizations of Obsidian vaults.
 - Gamified review systems or deck-based macro-review features.
+- AI skills or prompts that turn a person's notes into flashcards, lessons, quests, explainer pages, or videos.
 - Any tool designed to directly replace the Software's primary value proposition within the Obsidian ecosystem.
+
+"Use" under this section includes copying, translating, porting to another programming language, paraphrasing, and giving any part of the Software to an AI system (such as an AI coding assistant or a large language model) to read, summarize, rewrite, or generate code, prompts, or documents from it.
 
 ## 3. Commercial Use
 
@@ -37,8 +40,12 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 All trademarks, service marks, and trade names associated with the Software are the property of the author. Nothing in this License grants you any right to use the author's trademarks or trade names.
 
-## 7. Governing Terms
+## 7. Termination
 
-If any provision of this License is found to be unenforceable, the remaining provisions will continue in full force and effect.
+If you breach this License, your rights under it end automatically. Any further use, copying, modification, or distribution of the Software is then done without permission.
+
+## 8. Governing Terms
+
+This License is governed by the laws of Taiwan (Republic of China). If any provision of this License is found to be unenforceable, the remaining provisions will continue in full force and effect.
 
 Copyright 2026 powen. All rights reserved.
