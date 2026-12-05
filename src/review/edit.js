@@ -36,10 +36,13 @@ function cardBackCandidates(card, fallbackBack) {
   ].filter(v => typeof v === "string" && v.trim()))];
 }
 
-function buildCommentCardBlock(newData) {
+// `prelude` is whatever the block holds above its Q: (a source line, a note to self): the loader ignores it,
+// so the editor carries it over instead of dropping it.
+function buildCommentCardBlock(newData, prelude = []) {
   const backLines = String(newData.back || "").split("\n");
   return [
     CARD_FENCE,
+    ...prelude,
     `Q: ${newData.front}`,
     `A: ${backLines[0] || ""}`,
     ...backLines.slice(1),
@@ -98,8 +101,12 @@ function collectCommentCardBlocks(content) {
     while (j < lines.length && !isCardFence(lines[j])) j++;
     // Same rule as parseFlashcards: an unclosed fence is skipped, not the end of the cards.
     if (j >= lines.length) { i++; continue; }
-    const parsed = parseCommentCardBlock(lines.slice(blockStart + 1, j).join("\n"));
-    if (parsed) cards.push({ front: parsed.front, back: parsed.back, start: blockStart, end: j + 1 });
+    const inner = lines.slice(blockStart + 1, j);
+    const parsed = parseCommentCardBlock(inner.join("\n"));
+    if (parsed) {
+      const qAt = inner.findIndex((line) => /^\s*Q:\s*/i.test(line)); // the line parseCommentCardBlock starts at
+      cards.push({ front: parsed.front, back: parsed.back, start: blockStart, end: j + 1, prelude: inner.slice(0, qAt) });
+    }
     i = j + 1;
   }
   return cards;
@@ -112,7 +119,7 @@ function findCommentCardRange(lines, card, fallbackBack) {
   for (const parsed of collected) {
     if (!fronts.has(parsed.front) && !fronts.has(stripMdEdge(parsed.front))) continue;
     if (!backs.has(parsed.back) && !backs.has(stripMdEdge(parsed.back))) continue;
-    return { start: parsed.start, end: parsed.end };
+    return { start: parsed.start, end: parsed.end, prelude: parsed.prelude };
   }
   return null;
 }
@@ -123,7 +130,7 @@ function replaceCommentCard(content, card, newData, fallbackBack) {
   if (hasFinalNewline) lines.pop();
   const range = findCommentCardRange(lines, card, fallbackBack);
   if (!range) return { content, modified: false };
-  const newBlock = buildCommentCardBlock(newData).split("\n");
+  const newBlock = buildCommentCardBlock(newData, range.prelude).split("\n");
   lines.splice(range.start, range.end - range.start, ...newBlock);
   return { content: lines.join("\n") + (hasFinalNewline ? "\n" : ""), modified: true };
 }

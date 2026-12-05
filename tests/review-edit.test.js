@@ -568,3 +568,32 @@ describe("a Q:/A: card next to a %%card%% block or a lone Q:", () => {
     expect(r).toContain("Q: First?\nA: One, edited\n%%card%%\nQ: Second?\nA: Two\n%%card%%");
   });
 });
+
+describe("editing a card in a %%card%% block that has text above its Q:", () => {
+  const note = ["%%card%%", "Source: chapter 3", "", "Q: What is X?", "A: It is X.", "%%card%%", ""].join("\n");
+  const card = () => parseFlashcards(note)[0];
+
+  it("keeps the text above the question when the answer is edited", async () => {
+    const r = await editNote(note, card(), { front: "What is X?", back: "It is X, really." });
+    expect(r).toBe(["%%card%%", "Source: chapter 3", "", "Q: What is X?", "A: It is X, really.", "%%card%%", ""].join("\n"));
+  });
+
+  it("keeps it when the question is edited too", async () => {
+    const r = await editNote(note, card(), { front: "What is Y?", back: "It is Y." });
+    expect(r).toContain("Source: chapter 3");
+    expect(r).toContain("Q: What is Y?");
+  });
+
+  it("keeps it when a highlight is added to the answer", async () => {
+    const app = {
+      vault: {
+        getAbstractFileByPath: (p) => ({ path: p }),
+        read: async () => note,
+        modify: async (_file, text) => { app.written = text; },
+      },
+    };
+    expect(await applyFormatToCardBack(app, { ...card(), notePath: "Notes/n.md" }, "It is X.", "It is ==X==.")).toBe(true);
+    expect(app.written).toContain("Source: chapter 3");
+    expect(app.written).toContain("A: It is ==X==.");
+  });
+});
