@@ -7,7 +7,7 @@ const result = { due: "2026-10-01", interval: 1, stability: 0.4, difficulty: 9, 
 describe("buildSrRecord", () => {
   it("keeps FSRS fields and starts a log for a card without one", () => {
     const rec = buildSrRecord({ due: "2026-09-01", stability: 3 }, result, 1, "2026-09-30");
-    expect(rec).toEqual({ ...result, log: [{ d: "2026-09-30", r: 1 }] });
+    expect(rec).toEqual({ ...result, lastReview: "2026-09-30", log: [{ d: "2026-09-30", r: 1 }] });
   });
 
   it("handles a card with no prior SR record", () => {

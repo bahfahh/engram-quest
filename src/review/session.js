@@ -803,7 +803,7 @@ var Q=class extends I.Modal{
               this._persist();
             } catch(_se){console.error('achievement stats failed',_se);}
 
-            e.srMeta={due:w.due,interval:w.interval,stability:w.stability,difficulty:w.difficulty,state:w.state,repetitions:w.repetitions};
+            e.srMeta={due:w.due,interval:w.interval,stability:w.stability,difficulty:w.difficulty,state:w.state,repetitions:w.repetitions,lastReview:w.lastReview};
             e.srComment="";
             this.idx++;
             if(this.idx>=this.cards.length||this._timeboxExpired){ this._renderComplete(); return; }

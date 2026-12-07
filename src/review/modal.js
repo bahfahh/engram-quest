@@ -90,7 +90,8 @@ function openReviewCardModal(app, card, onDone, settings, deps) {
 
           card.srMeta = {
             due: result.due, interval: result.interval, stability: result.stability,
-            difficulty: result.difficulty, state: result.state, repetitions: result.repetitions
+            difficulty: result.difficulty, state: result.state, repetitions: result.repetitions,
+            lastReview: result.lastReview
           };
           card.srComment = "";
           srMeta = card.srMeta;

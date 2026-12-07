@@ -568,6 +568,7 @@ function buildSrRecord(prev, result, rating, date = getLocalDateStr()) {
   return {
     due: result.due, interval: result.interval, stability: result.stability,
     difficulty: result.difficulty, state: result.state, repetitions: result.repetitions,
+    lastReview: date,
     log: [...log, { d: date, r: rating }].slice(-SR_LOG_MAX)
   };
 }
