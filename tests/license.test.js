@@ -10,6 +10,7 @@ const now = 1800000000000;
 const data = { organization_id: config.organizationId, benefit_id: config.benefitId,
   status: "granted", expires_at: null };
 const ok = () => ({ status: 200, json: { ...data } });
+const notFound = () => ({ status: 404, json: { error: "ResourceNotFound", detail: "Not found" } });
 const args = (more = {}) => ({ config, key: "test-key", version: "1.11.1", now, request: vi.fn(async () => ok()), ...more });
 const goodCache = async () => (await checkLicense(args())).cache;
 
@@ -45,7 +46,7 @@ describe("Polar client validation", () => {
   it.each([
     { organization_id: "another-org" }, { benefit_id: "another-product" },
     { status: "revoked" }, { status: "disabled" },
-    { expires_at: new Date(now - 1).toISOString() }, { expires_at: "bad-date" },
+    { expires_at: new Date(now - 1).toISOString() },
   ])("rejects wrong product, revoked or expired grants: %j", async patch => {
     const result = await checkLicense(args({ request: async () => ({ status: 200, json: { ...data, ...patch } }) }));
     expect(result).toEqual({ valid: false, status: "invalid", cache: null });
@@ -72,9 +73,32 @@ describe("Polar client validation", () => {
     expect(result.status).toBe("offline");
     expect(result.cache.validatedAt).toBe(now);
   });
-  it.each([400, 401, 403, 404, 422])("does not fall back after rejected HTTP %s", async status => {
-    const result = await checkLicense(args({ cache: await goodCache(), force: true, request: async () => ({ status }) }));
+  it("does not fall back when Polar says it holds no such key", async () => {
+    const result = await checkLicense(args({ cache: await goodCache(), force: true, request: async () => notFound() }));
     expect(result).toEqual({ valid: false, status: "invalid", cache: null });
+  });
+  // A reply that does not say "this key is bad" may come from an API change the shipped plugin predates.
+  const unclear = [
+    ...[400, 401, 403, 410, 422].map(status => [`HTTP ${status}`, { status, json: { detail: "x" } }]),
+    ["a 404 that is not about the key", { status: 404, json: { detail: "Not Found" } }],
+    ["a 404 without JSON", { status: 404, get json() { throw new Error("not json"); } }],
+    ["a 200 without JSON", { status: 200, get json() { throw new Error("not json"); } }],
+    ["a renamed status field", { status: 200, json: { ...data, status: undefined, state: "granted" } }],
+    ["an unknown status value", { status: 200, json: { ...data, status: "active" } }],
+    ["a renamed benefit field", { status: 200, json: { ...data, benefit_id: undefined } }],
+    ["a missing expiry", { status: 200, json: { ...data, expires_at: undefined } }],
+    ["an unreadable expiry", { status: 200, json: { ...data, expires_at: "bad-date" } }],
+  ];
+  it.each(unclear)("keeps the last success within the grace period on %s", async (_, response) => {
+    const cache = await goodCache();
+    const kept = await checkLicense(args({ cache, force: true, request: async () => response }));
+    expect(kept).toEqual({ valid: true, status: "offline", cache });
+    const late = await checkLicense(args({ cache, now: now + GRACE_MS, request: async () => response }));
+    expect(late).toEqual({ valid: false, status: "unavailable", cache: null });
+  });
+  it.each(unclear)("does not unlock a key that never succeeded on %s", async (_, response) => {
+    const result = await checkLicense(args({ request: async () => response }));
+    expect(result).toEqual({ valid: false, status: "unavailable", cache: null });
   });
   it("network outages allow 14 days without extending the grace window", async () => {
     const cache = await goodCache();
@@ -115,7 +139,7 @@ describe("runtime-only license state", () => {
   });
   it("a revoked key locks Pro when the background check answers", async () => {
     const p = plugin({ licenseKey: "test-key", licenseCache: await goodCache() });
-    const c = createLicenseController(p, { config, now: () => now + RECHECK_MS, request: async () => ({ status: 404 }) });
+    const c = createLicenseController(p, { config, now: () => now + RECHECK_MS, request: async () => notFound() });
     expect(p.settings.licenseValid).toBe(true);
     await c.refresh();
     expect(p.settings.licenseValid).toBe(false);

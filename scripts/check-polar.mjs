@@ -1,5 +1,6 @@
 // Checks the live Polar setup the shipped plugin points at, without paying and without any Polar secret.
-//   npm run check:polar                      checkout link, product, price, benefit, customer portal
+//   npm run check:polar                      checkout link, product, price, benefit, customer portal,
+//                                            and that a made-up license key is rejected
 //   EQ_LICENSE_KEY=<key> npm run check:polar  also validates one real key exactly as the plugin does
 // Exit code 1 when anything does not match src/license/config.js. Run it before every release.
 import { createRequire } from 'module';
@@ -46,15 +47,21 @@ if (config.portalUrl) {
   check(portal.status < 400, 'customer portal responds', `HTTP ${portal.status}`);
 }
 
-// 3. Optional: one real key, through the plugin's own validation code.
+// 3. License keys, through the plugin's own validation code.
+const request = async ({ url, method, headers, body }) => {
+  const r = await fetch(url, { method, headers, body });
+  let json = null;
+  try { json = await r.json(); } catch (_) { /* checkLicense treats a missing body as unavailable. */ }
+  return { status: r.status, json };
+};
+
+// The plugin recognises a revoked or refunded key by Polar's answer for a key it does not hold.
+const unknown = await checkLicense({ key: 'EQ-CHECK-NO-SUCH-KEY', config, version: 'check-polar', request, force: true });
+check(unknown.status === 'invalid', 'a made-up license key is rejected', unknown.status);
+
+// Optional: one real key.
 const key = process.env.EQ_LICENSE_KEY;
 if (key) {
-  const request = async ({ url, method, headers, body }) => {
-    const r = await fetch(url, { method, headers, body });
-    let json = null;
-    try { json = await r.json(); } catch (_) { /* checkLicense treats a missing body as unavailable. */ }
-    return { status: r.status, json };
-  };
   const result = await checkLicense({ key, config, version: 'check-polar', request, force: true });
   check(result.status === 'active', 'license key activates Pro', result.status);
 } else {

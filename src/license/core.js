@@ -19,6 +19,12 @@ function cacheMatches(cache, key, config, now) {
     (cache.expiresAt === null || (Number.isFinite(cache.expiresAt) && cache.expiresAt > now));
 }
 
+function readableGrant(data) {
+  return !!data && typeof data.organization_id === "string" && typeof data.benefit_id === "string" &&
+    ["granted", "revoked", "disabled"].includes(data.status) &&
+    (data.expires_at === null || (typeof data.expires_at === "string" && Number.isFinite(Date.parse(data.expires_at))));
+}
+
 async function checkLicense({ key, cache, config, version, request, now = Date.now(), force = false }) {
   key = typeof key === "string" ? key.trim() : "";
   if (!configured(config)) return { valid: false, status: "unconfigured", cache: null };
@@ -28,6 +34,10 @@ async function checkLicense({ key, cache, config, version, request, now = Date.n
     return { valid: true, status: "active", cache };
   }
   const base = config.environment === "sandbox" ? "https://sandbox-api.polar.sh" : "https://api.polar.sh";
+  // Pro goes off only when Polar clearly says the key is bad. Anything else, including a reply shape
+  // this build predates, keeps the last success until the grace period ends.
+  const unconfirmed = () => ({ valid: cached, status: cached ? "offline" : "unavailable", cache: cached ? cache : null });
+  const rejected = () => ({ valid: false, status: "invalid", cache: null });
   let response;
   try {
     response = await request({
@@ -38,21 +48,17 @@ async function checkLicense({ key, cache, config, version, request, now = Date.n
       throw: false,
     });
   } catch (_) {
-    return { valid: cached, status: cached ? "offline" : "unavailable", cache: cached ? cache : null };
+    return unconfirmed();
   }
-  if (response.status === 429 || response.status >= 500) {
-    return { valid: cached, status: cached ? "offline" : "unavailable", cache: cached ? cache : null };
-  }
-  if (response.status !== 200) return { valid: false, status: "invalid", cache: null };
   let data;
-  try { data = response.json; } catch (_) { /* Treat an unreadable response as unavailable. */ }
-  if (!data || typeof data !== "object") {
-    return { valid: cached, status: cached ? "offline" : "unavailable", cache: cached ? cache : null };
-  }
+  try { data = response.json; } catch (_) { /* A body that is not JSON says nothing about the key. */ }
+  // Unknown, revoked, disabled and expired keys all answer 404 with this error name.
+  if (response.status === 404 && data?.error === "ResourceNotFound") return rejected();
+  if (response.status !== 200 || !readableGrant(data)) return unconfirmed();
   const expiresAt = data.expires_at === null ? null : Date.parse(data.expires_at);
   if (data.organization_id !== config.organizationId || data.benefit_id !== config.benefitId ||
-      data.status !== "granted" || (expiresAt !== null && (!Number.isFinite(expiresAt) || expiresAt <= now))) {
-    return { valid: false, status: "invalid", cache: null };
+      data.status !== "granted" || (expiresAt !== null && expiresAt <= now)) {
+    return rejected();
   }
   return {
     valid: true, status: "active",
